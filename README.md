@@ -7,7 +7,7 @@ A simple, free fitness and food guide for women. Answer five quick questions (ag
 - general food guidance and a sample day for vegetarian, vegan, eggs, chicken, dairy or no dairy
 - gentle guidance on training through your cycle, if you choose to share it
 
-Everything runs in the browser. Nothing is stored or sent anywhere.
+Everything runs in the browser and nothing is sent anywhere. If you tick "Save my plan on this device", your answers are kept in your browser (localStorage) so your plan is there when you come back. "Delete saved plan" or "Start over" removes them.
 
 This is general wellness guidance, not medical advice.
 

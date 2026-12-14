@@ -13,6 +13,52 @@
   const fmt = (n) => n.toLocaleString("en-IN");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  /* ---------- Saving on this device ---------- */
+  const KEY = "movewell.profile.v1";
+  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip" };
+
+  function saveProfile() {
+    if (!state.basics || !$("remember").checked) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ basics: state.basics, extras: state.extras, savedAt: Date.now() }));
+      showSaved(Date.now());
+    } catch (e) { $("savedBar").hidden = true; }
+  }
+
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (!p || !p.basics || !p.basics.age) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+
+  function forgetProfile() {
+    try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked */ }
+    $("savedBar").hidden = true;
+  }
+
+  function showSaved(ts) {
+    const when = new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    $("savedText").textContent = `Your plan is saved on this device (last updated ${when}). Only you can see it here.`;
+    $("savedBar").hidden = false;
+  }
+
+  function fillForms() {
+    const b = state.basics, x = state.extras;
+    $("age").value = b.age; $("height").value = b.height; $("weight").value = b.weight;
+    $("activity").value = b.activity; $("steps").value = b.steps;
+    Object.keys(x).forEach((name) => {
+      const el = document.querySelector(`input[name="${name}"][value="${x[name]}"]`);
+      if (el) el.checked = true;
+    });
+    syncExtrasVisibility();
+  }
+
+  $("forget").addEventListener("click", forgetProfile);
+
   /* ---------- Step 1 ---------- */
   $("basics").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -34,7 +80,9 @@
     err.hidden = true;
 
     state.basics = { age, height, weight, activity, steps };
+    if (!$("remember").checked) forgetProfile();
     render();
+    saveProfile();
     $("step1").hidden = true;
     $("results").hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -50,7 +98,8 @@
     $("basics").reset();
     $("extras").reset();
     state.basics = null;
-    state.extras = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip" };
+    state.extras = Object.assign({}, DEFAULT_EXTRAS);
+    forgetProfile();
     syncExtrasVisibility();
     $("moreBox").open = false;
     $("results").hidden = true;
@@ -81,6 +130,7 @@
     e.preventDefault();
     readExtras();
     render();
+    saveProfile();
     $("results").scrollIntoView({ behavior: "smooth" });
   });
 
@@ -308,5 +358,16 @@
         </ul>`;
     }
     return "";
+  }
+  /* ---------- Restore a saved plan ---------- */
+  const saved = loadProfile();
+  if (saved) {
+    state.basics = saved.basics;
+    state.extras = Object.assign({}, DEFAULT_EXTRAS, saved.extras || {});
+    fillForms();
+    render();
+    showSaved(saved.savedAt || Date.now());
+    $("step1").hidden = true;
+    $("results").hidden = false;
   }
 })();

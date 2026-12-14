@@ -156,6 +156,10 @@ legend { font-weight: 600; margin-bottom: 8px; font-size: 15px; }
 .pill:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .pill input { accent-color: var(--accent); margin: 0; }
 
+label.check { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14.5px; color: var(--muted); }
+label.check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.saved { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--sage-soft); color: #3f6e5a; border-radius: 14px; padding: 10px 14px; margin: 18px 0 0; font-size: 14px; font-weight: 500; }
+
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }
 
 .disclaimer { font-size: 13px; color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 14px 16px; margin: 18px 0; }
@@ -171,7 +175,7 @@ legend { font-weight: 600; margin-bottom: 8px; font-size: 15px; }
 
 @media print {
   body { background: #fff; }
-  .site-header .tag, #step1, .actions, details.more, .btn { display: none !important; }
+  .site-header .tag, #step1, .actions, .saved, details.more, .btn { display: none !important; }
   .card { box-shadow: none; break-inside: avoid; }
   .video .thumb { display: none; }
 }
