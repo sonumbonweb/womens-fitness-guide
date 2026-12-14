@@ -72,11 +72,27 @@
   /* ---------- Art and her shade ---------- */
   $("heroArt").innerHTML = ART.seated;
   $("poseArt").innerHTML = ART.stretch;
-  $("dotFace").innerHTML = ART.face;
   const swatches = SHADES.map((s, i) =>
     `<button type="button" class="sw" data-i="${i}" style="--c:${s[1]}" aria-label="${s[0]}" aria-pressed="false"></button>`).join("");
   $("shadesHero").innerHTML = swatches;
-  $("shadesDot").innerHTML = swatches;
+  $("shadesPose").innerHTML = swatches;
+  const HINT = "movewell.shadeHint";
+  try { $("shadeHint").hidden = localStorage.getItem(HINT) === "seen"; } catch (e) { $("shadeHint").hidden = false; }
+
+  // Tapping her opens the shades next to her; picking one closes them.
+  [["heroArt", "shadesHero"], ["poseArt", "shadesPose"]].forEach(([art, row]) => {
+    const toggle = () => {
+      const open = $(row).hidden;
+      $(row).hidden = !open;
+      $(art).setAttribute("aria-expanded", String(open));
+      if (open) {
+        const cur = $(row).querySelector('[aria-pressed="true"]');
+        if (cur) cur.focus({ preventScroll: true });
+      }
+    };
+    $(art).addEventListener("click", toggle);
+    $(art).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
 
   function applyShade(i) {
     i = Number.isInteger(+i) && SHADES[+i] ? +i : DEFAULT_SHADE;
@@ -92,7 +108,12 @@
     if (!b) return;
     applyShade(b.dataset.i);
     if (state.basics) saveProfile();
-    if (g.id === "shadesDot") $("shadeDot").open = false;
+    g.hidden = true;
+    const art = g.previousElementSibling;
+    art.setAttribute("aria-expanded", "false");
+    art.focus({ preventScroll: true });
+    $("shadeHint").hidden = true;
+    try { localStorage.setItem(HINT, "seen"); } catch (err) { /* storage blocked */ }
   }));
   applyShade(DEFAULT_SHADE);
 
@@ -175,7 +196,7 @@
   $("delYes").addEventListener("click", () => {
     forgetProfile();
     ticks = [];
-    try { localStorage.removeItem(SKEY); } catch (e) { /* storage blocked */ }
+    try { localStorage.removeItem(SKEY); localStorage.removeItem("movewell.shadeHint"); } catch (e) { /* storage blocked */ }
     $("delAsk").hidden = true;
     renderStreak();
   });
@@ -215,8 +236,6 @@
     void $(id).offsetWidth;
     $(id).classList.add("fade-in");
     if (id === "welcome") bar(null);
-    $("shadeDot").hidden = id === "welcome";
-    $("shadeDot").open = false;
     if (id === "results") bar(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

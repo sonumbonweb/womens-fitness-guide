@@ -12,19 +12,17 @@
 </head>
 <body>
   <div class="topbar" id="bar" hidden><span></span></div>
-  <details class="shade-dot" id="shadeDot" hidden>
-    <summary aria-label="Change your shade"><span id="dotFace"></span></summary>
-    <div class="shade-pop"><div class="shades" id="shadesDot" role="group" aria-label="Pick your shade"></div></div>
-  </details>
 
   <main>
     <!-- 1. Landing: name and body in one go -->
     <section id="welcome" class="screen">
       <h1 class="logo">MoveWell<span>.</span></h1>
       <p class="tagline-main">Your week of workouts and food, made for you in a minute.</p>
-      <div class="hero" id="heroArt"></div>
-      <div class="shades" id="shadesHero" role="group" aria-label="Pick your shade"></div>
-      <p class="hint-s">Tap the shade that's you.</p>
+      <div class="art-wrap">
+        <div class="hero her" id="heroArt" role="button" tabindex="0" aria-label="Change her skin shade" aria-expanded="false" aria-controls="shadesHero"></div>
+        <div class="shades" id="shadesHero" role="group" aria-label="Pick your shade" hidden></div>
+      </div>
+      <p class="hint-s" id="shadeHint" hidden>Tap her to match your shade.</p>
       <form id="nameForm" class="start" novalidate>
         <label for="name" class="sr-only">Your name</label>
         <input type="text" id="name" class="name-in" maxlength="40" autocomplete="given-name" placeholder="Your name" required />
@@ -83,7 +81,10 @@
 
     <!-- 3. The plan -->
     <section id="results" class="screen results" hidden>
-      <div class="pose" id="poseArt"></div>
+      <div class="art-wrap">
+        <div class="pose her" id="poseArt" role="button" tabindex="0" aria-label="Change her skin shade" aria-expanded="false" aria-controls="shadesPose"></div>
+        <div class="shades" id="shadesPose" role="group" aria-label="Pick your shade" hidden></div>
+      </div>
       <p class="kicker" id="goalKicker">Your plan</p>
       <h1 id="planTitle">Your plan</h1>
 

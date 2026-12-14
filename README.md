@@ -1,6 +1,6 @@
 # MoveWell
 
-A simple, free fitness and food guide for women, kept as bare as a search page. The landing page has an illustration, a row of skin shades, and one small form: name, age, height and weight. Then one question per screen, answered with a tap: her goal (core strength, fitness, eating clean, gentle weight loss, strength, or easing stress and stiffness), her usual day, and her daily steps. Her plan shows four big numbers, a daily streak tracker, a 7-day strip that links each day to its video, and a plate. Everything else sits behind "Personalise" and "More":
+A simple, free fitness and food guide for women, kept as bare as a search page. The landing page has an illustration and one small form: name, age, height and weight. Then one question per screen, answered with a tap: her goal (core strength, fitness, eating clean, gentle weight loss, strength, or easing stress and stiffness), her usual day, and her daily steps. Her plan shows four big numbers, a daily streak tracker, a 7-day strip that links each day to its video, and a plate. Everything else sits behind "Personalise" and "More":
 
 - a 7-day movement plan matched to how active you already are
 - follow-along YouTube workouts (home, no equipment, or a basic gym if you have one)
@@ -11,7 +11,7 @@ A simple, free fitness and food guide for women, kept as bare as a search page. 
 
 ## Her shade
 
-The woman in the illustrations is drawn in one of 8 skin shades, from very light to deep. She can pick hers on the landing page, or any time from the small face at the top right. The choice is saved with her plan.
+The woman in the illustrations is drawn in one of 8 skin shades, from very light to deep. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. A small one-time hint points this out. The choice is saved with her plan.
 
 ## Streak
 
