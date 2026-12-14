@@ -484,3 +484,8 @@ details.mini > :last-child { padding-bottom: 10px; }
 @media print {
   .part-panel { grid-template-rows: 1fr !important; opacity: 1 !important; visibility: visible !important; }
 }
+
+/* Small logo at the top of the plan, for people who open straight on a saved plan */
+.mini-logo { margin: -30px 0 14px; }
+.mini-logo img { display: block; height: 30px; width: auto; margin: 0 auto; }
+@media (max-width: 520px) { .mini-logo { margin-top: -34px; } .mini-logo img { height: 26px; } }
