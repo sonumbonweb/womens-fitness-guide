@@ -349,7 +349,7 @@
   }
 
   function setHello(name) {
-    $("hello").textContent = name ? `Hi ${name}. Your goal?` : "Hi! Your goal?";
+    $("hello").innerHTML = (name ? `Hi ${esc(name)}. Your ` : "Hi! Your ") + '<span class="hl">goal</span>?';
   }
 
   $("nameForm").addEventListener("submit", (e) => {
@@ -553,7 +553,7 @@
     applyShade(x.skin); // picks the plan-page picture for her activity
 
     // Heading
-    $("planTitle").textContent = b.name ? `${b.name}'s plan` : "Your plan";
+    $("planTitle").innerHTML = (b.name ? `${esc(b.name)}'s ` : "Your ") + '<span class="hl">plan</span>';
     $("goalKicker").textContent = b.goal ? goalName(b.goal) : "Your plan";
 
     // Big numbers

@@ -33,7 +33,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #fff;
   color: var(--text);
   line-height: 1.5;
@@ -41,7 +41,14 @@ body {
 }
 main { flex: 1; display: flex; flex-direction: column; }
 
-h1, h2 { font-family: "Volkhov", Georgia, serif; font-weight: 700; color: var(--ink); line-height: 1.15; margin: 0; }
+h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-optical-sizing: auto; color: var(--ink); line-height: 1.15; letter-spacing: -.01em; margin: 0; }
+/* key word: rose, with a soft sage marker swipe under it (same as the pitch) */
+.hl {
+  color: var(--accent);
+  padding: 0 .07em; margin: 0 -.07em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M4 3.5C22 1.8 46 3.4 70 2.4S93 2.6 96.5 3.6Q100 10 96.6 16.8C80 18.6 56 16.4 31 18S7 17.4 3.4 16.4Q0 10 4 3.5Z' fill='%2386a082' fill-opacity='.42'/%3E%3C/svg%3E") no-repeat 0 var(--hl-y, 78%) / 100% .5em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 h3 { color: var(--ink); font-size: 16px; margin: 0 0 8px; }
 h4 { color: var(--ink); font-size: 14px; margin: 14px 0 6px; }
 a { color: var(--accent); }
@@ -72,7 +79,7 @@ a { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
 
 /* ---------- Landing ---------- */
-.logo { font-family: "Poppins", sans-serif; font-weight: 700; font-size: clamp(40px, 9vw, 64px); letter-spacing: -.035em; margin-bottom: 22px; }
+.logo { font-family: "Instrument Sans", sans-serif; font-weight: 700; font-size: clamp(40px, 9vw, 64px); letter-spacing: -.035em; margin-bottom: 22px; }
 .logo span { color: var(--accent); }
 .logo img { display: block; width: auto; height: clamp(46px, 11vw, 68px); margin: 0 auto; }
 .search { display: flex; width: 100%; max-width: 480px; gap: 10px; }
@@ -314,7 +321,7 @@ details.mini > :last-child { padding-bottom: 10px; }
 /* ---------- Streak ---------- */
 .streak { width: 100%; max-width: 420px; margin: 34px auto 0; padding: 18px 18px 4px; border-radius: 22px; background: var(--slate-soft); }
 .streak-top { display: flex; align-items: baseline; justify-content: center; gap: 12px; color: var(--ink); }
-.streak-n b { font-family: "Volkhov", Georgia, serif; font-size: 34px; color: var(--ink); }
+.streak-n b { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 34px; color: var(--ink); }
 .streak-best { font-size: 13px; color: var(--muted); }
 .dots { list-style: none; display: flex; justify-content: center; gap: 10px; padding: 0; margin: 10px 0 14px; }
 .dots li { display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -403,7 +410,7 @@ details.mini > :last-child { padding-bottom: 10px; }
 .fold-ic svg { width: 26px; height: 26px; fill: none; stroke: var(--fc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fold.open .fold-ic { transform: scale(1.04); }
 .fold-t { display: flex; flex-direction: column; min-width: 0; }
-.fold-t b { font-family: "Volkhov", Georgia, serif; font-size: 19px; color: var(--ink); line-height: 1.25; }
+.fold-t b { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 19px; color: var(--ink); line-height: 1.25; }
 .fold-l { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fold-btn .go { font-size: 22px; line-height: 1; color: var(--fc); transition: transform .3s ease; }
 .fold.open .fold-btn .go { transform: rotate(45deg); }

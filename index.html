@@ -7,12 +7,12 @@
   <meta name="description" content="Your name and size, three taps, and a week of workouts and food made for you. Free, no sign-up." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Volkhov:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="favicon.ico?v=2" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="img/icon.svg?v=2" />
   <link rel="icon" type="image/png" href="img/icon-192.png?v=2" sizes="192x192" />
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
   <script>
     /* Load only her chosen shade of the picture straight away. */
     (function () {
@@ -60,13 +60,13 @@
       </div>
 
       <div class="q" id="q1">
-        <h2 id="hello">Hi! Your goal?</h2>
+        <h2 id="hello">Hi! Your <span class="hl">goal</span>?</h2>
         <p class="hint1">Pick one. Your plan is built around it.</p>
         <fieldset class="goal-grid" id="goalGrid"><legend class="sr-only">Your goal</legend></fieldset>
       </div>
 
       <div class="q" id="q2" hidden>
-        <h2>Your usual day?</h2>
+        <h2>Your usual <span class="hl">day</span>?</h2>
         <p class="hint1">Pick the closest match.</p>
         <fieldset class="chips-big">
           <legend class="sr-only">Your usual day</legend>
@@ -78,7 +78,7 @@
       </div>
 
       <div class="q" id="q3" hidden>
-        <h2>Steps a day?</h2>
+        <h2><span class="hl">Steps</span> a day?</h2>
         <p class="hint1">A rough guess is fine.</p>
         <fieldset class="chips-big">
           <legend class="sr-only">Steps a day</legend>
@@ -106,7 +106,7 @@
         <div class="shades" id="shadesPose" role="group" aria-label="Pick your shade" hidden></div>
       </div>
       <p class="kicker" id="goalKicker">Your plan</p>
-      <h1 id="planTitle">Your plan</h1>
+      <h1 id="planTitle">Your <span class="hl">plan</span></h1>
 
       <div class="big" id="stats"></div>
       <p class="flag" id="goalNote" hidden></p>
@@ -307,6 +307,6 @@
 
   <script src="data.js?v=6"></script>
   <script src="meals.js?v=6"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
