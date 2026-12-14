@@ -83,7 +83,7 @@
   // a more active one for a day on her feet. Add a set to READY_SETS once its 8 images are in img/;
   // until then, and if an image fails to load, the main picture stands in.
   const POSE_SET = { desk: "calm", mixed: "hero", feet: "active", heavy: "active" };
-  const READY_SETS = new Set(["hero"]);
+  const READY_SETS = new Set(["hero", "calm", "active"]);
   const missingSets = new Set();
   const poseSet = () => {
     const set = POSE_SET[state.basics && state.basics.activity] || "hero";
@@ -94,6 +94,7 @@
     const set = poseSet();
     if (set === "hero") return;
     missingSets.add(set);
+    $("poseArt").dataset.set = "hero";
     $("poseImg").setAttribute("src", poseSrc(state.extras.skin));
   });
   const swatches = SHADES.map((s, i) =>
@@ -130,6 +131,7 @@
     const src = shadeSrc(i);
     if ($("heroImg").getAttribute("src") !== src) $("heroImg").setAttribute("src", src);
     const pose = poseSrc(i);
+    $("poseArt").dataset.set = poseSet();
     if ($("poseImg").getAttribute("src") !== pose) $("poseImg").setAttribute("src", pose);
     document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
     state.extras.skin = i;

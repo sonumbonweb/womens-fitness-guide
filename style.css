@@ -276,6 +276,10 @@ details.mini > :last-child { padding-bottom: 10px; }
 .hero img { object-position: 50% 0%; }
 .pose { width: 112px; aspect-ratio: 4 / 5; border-radius: 0; }
 .pose img { object-position: 50% 0%; }
+/* The calm and active pictures sit on a plain cream background with her close to the top,
+   so show the whole picture and use a narrower fade. */
+.pose[data-set="calm"], .pose[data-set="active"] { aspect-ratio: 2 / 3; }
+.pose[data-set="calm"] img, .pose[data-set="active"] img { --fade: 9%; }
 .shades { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); }
 .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--c); cursor: pointer; padding: 0;
   box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }
