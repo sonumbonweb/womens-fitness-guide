@@ -41,6 +41,7 @@ This is general wellness guidance, not medical advice.
 - `style.css` – light theme in slate blue and blush; layout after the "Travel Website Landing Page" Figma community file (Volkhov and Poppins fonts)
 - `img/` – the illustration, one picture per skin shade
 - `data.js` – videos, weekly plans and meal ideas (edit this to change content)
+- `meals.js` – dishes, the 7-day meal plan and the grocery list
 - `app.js` – the logic
 
 Videos were checked as live on YouTube on 14 Dec 2026.
