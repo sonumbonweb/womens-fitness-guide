@@ -8,7 +8,7 @@
 
   const state = {
     basics: null,
-    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", skin: DEFAULT_SHADE }
+    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", allergies: [], allergyOther: "", skin: DEFAULT_SHADE }
   };
 
   const round = (n, to) => Math.round(n / to) * to;
@@ -17,7 +17,7 @@
 
   /* ---------- Saving on this device ---------- */
   const KEY = "movewell.profile.v1";
-  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", skin: DEFAULT_SHADE };
+  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", allergies: [], allergyOther: "", skin: DEFAULT_SHADE };
 
   function saveProfile() {
     if (!state.basics || !$("remember").checked) return;
@@ -63,6 +63,9 @@
       if (el) el.checked = true;
     });
     $("waist").value = x.waist || "";
+    const al = Array.isArray(x.allergies) ? x.allergies : [];
+    document.querySelectorAll('input[name="allergy"]').forEach((c) => { c.checked = al.includes(c.value); });
+    $("allergyOther").value = x.allergyOther || "";
     Object.keys(x).forEach((name) => {
       const el = document.querySelector(`input[name="${name}"][value="${x[name]}"]`);
       if (el) el.checked = true;
@@ -442,6 +445,8 @@
       dairy: val("diet") === "vegan" ? "no" : val("dairy"),
       cycle: val("cycle"),
       waist: $("waist").value,
+      allergies: [...document.querySelectorAll('input[name="allergy"]:checked')].map((c) => c.value),
+      allergyOther: $("allergyOther").value.trim().slice(0, 60),
       skin: state.extras.skin
     };
   }
@@ -609,6 +614,8 @@
     const tv = tRow[2] ? VIDEOS[tRow[2]] : null;
     $("workLine").textContent = `All your videos · today: ${tRow[0]}${tv && tv.mins ? `, ${tv.mins} min` : ""}`;
     $("groceryList").innerHTML = groceryHtml(mealWeek, has.dairy);
+    $("allergyLine").innerHTML = allergyNote(x, mealWeek, n.protein);
+    $("printPlan").innerHTML = printHtml(b, n, x, plan, mealWeek);
 
     // Videos
     const keys = [];
@@ -672,11 +679,72 @@
 
   function mealFlags(x) {
     const vegan = x.diet === "vegan";
+    const avoid = allergiesOf(x).tags;
     return {
-      dairy: !vegan && x.dairy === "yes",
-      eggs: x.diet === "nonveg" && x.nonveg !== "chicken",
-      chicken: x.diet === "nonveg" && x.nonveg !== "eggs"
+      dairy: !vegan && x.dairy === "yes" && !avoid.includes("dairy"),
+      eggs: x.diet === "nonveg" && x.nonveg !== "chicken" && !avoid.includes("egg"),
+      chicken: x.diet === "nonveg" && x.nonveg !== "eggs",
+      avoid
     };
+  }
+
+  /* ---------- The week on paper (print or save as PDF) ---------- */
+  function printHtml(b, n, x, plan, week) {
+    const nm = String(b.name || "").trim();
+    const head = `<div class="pp-head"><img src="img/logo-wordmark.svg?v=2" alt="WomanUp" width="862" height="194" />
+      <h2>${nm ? esc(nm) + "'s week" : "Your week"}</h2>
+      <p>${b.goal ? esc(goalName(b.goal)) + " · " : ""}${fmt(n.target[0])}–${fmt(n.target[1])} kcal a day · ${n.protein} g protein · ${n.water.toFixed(1)} L water · ${n.stepGoal.now} steps</p></div>`;
+    const days = plan.map((row, i) => {
+      const v = row[2] ? VIDEOS[row[2]] : null;
+      const mins = v && v.mins ? `, ${v.mins} min` : "";
+      const vid = v ? ` Video: ${esc(v.title)} (${esc(v.channel)}).` : "";
+      const d = week[i];
+      const rows = d.meals.map((m) => `<tr><th>${m.name}</th><td>${esc(m.items.map(sayItem).join(", "))}</td><td>${Math.round(m.p)} g</td></tr>`).join("");
+      return `<section class="pp-day"><h3>${DAYS[i]} · ${esc(row[0])}${mins}</h3><p>${esc(row[1])}${vid}</p>
+        <table>${rows}</table><p class="pp-tot">About ${fmt(Math.round(d.kcal / 10) * 10)} kcal · ${Math.round(d.p)} g protein</p></section>`;
+    }).join("");
+    const groc = groceryList(week).map((g) => `<div><h4>${g.group}</h4><ul>${g.items.map((it) => `<li>${esc(it.label)} · ${esc(it.amt)}</li>`).join("")}</ul></div>`).join("");
+    const al = allergyNote(x, week, n.protein);
+    return `${head}${days}<section class="pp-groc"><h3>Grocery list for the week</h3><div class="pp-gcols">${groc}</div></section>
+      ${al}<p class="pp-foot">General wellness guidance, not medical advice. Made with WomanUp: sonumbonweb.github.io/womens-fitness-guide</p>`;
+  }
+  $("savePdf").addEventListener("click", () => window.print());
+
+  /* ---------- Allergies ---------- */
+  const ALLERGY_NAMES = {
+    peanut: "peanuts", treenut: "tree nuts", dairy: "dairy", gluten: "gluten", soy: "soy", egg: "eggs", fish: "fish and shellfish", sesame: "sesame"
+  };
+  // Words in the "other" box that we can match to an allergy we already swap for.
+  const ALLERGY_WORDS = [
+    ["peanut", /peanut|groundnut|moongphali|\bnuts?\b/], ["treenut", /almond|cashew|walnut|pista|hazelnut|pecan|badam|kaju|akhrot|tree ?nut|\bnuts?\b/],
+    ["dairy", /milk|dairy|lactose|paneer|curd|dahi|ghee|cheese|butter/], ["gluten", /gluten|wheat|atta|maida|celiac|coeliac|barley|\brye\b/],
+    ["soy", /\bsoy|soya|tofu/], ["egg", /\beggs?\b|anda/], ["fish", /fish|prawn|shrimp|shellfish|crab|lobster|seafood/], ["sesame", /sesame|\btil\b/]
+  ];
+  function allergiesOf(x) {
+    const tags = (Array.isArray(x.allergies) ? x.allergies : []).filter((t) => ALLERGY_NAMES[t]);
+    const other = String(x.allergyOther || "").toLowerCase();
+    let unmatched = [];
+    if (other) {
+      other.split(/[,;/]| and /).map((w) => w.trim()).filter(Boolean).forEach((w) => {
+        const hits = ALLERGY_WORDS.filter(([, re]) => re.test(w)).map(([t]) => t);
+        hits.forEach((t) => { if (!tags.includes(t)) tags.push(t); });
+        if (!hits.length) unmatched.push(w);
+      });
+    }
+    return { tags, unmatched };
+  }
+  const listJoin = (a) => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "";
+  // One quiet note for the Eat section: what we swapped, anything we couldn't, and protein if it ran short.
+  function allergyNote(x, week, protein) {
+    const { tags, unmatched } = allergiesOf(x);
+    if (!tags.length && !unmatched.length) return "";
+    const lines = [];
+    if (tags.length) lines.push(`No ${esc(listJoin(tags.map((t) => ALLERGY_NAMES[t])))} in your meals or grocery list. We swapped in Indian alternatives.`);
+    if (unmatched.length) lines.push(`We can't swap out ${esc(listJoin(unmatched.map((w) => `“${w}”`)))} for you, so check your meals for it.`);
+    const short = week.filter((d) => d.p < protein * 0.95).length;
+    if (short) lines.push(`With these swaps, ${short === 7 ? "most days come" : short === 1 ? "one day comes" : short + " days come"} in a little under your protein. An extra katori of dal${tags.includes("soy") ? "" : " or tofu"} or a sattu drink helps.`);
+    lines.push("Not medical advice. With a severe allergy, check with your doctor and read labels.");
+    return `<p class="allergy-note">${lines.join(" ")}</p>`;
   }
 
   const PART_IC = {
@@ -771,8 +839,9 @@
     if (chicken) out.push("Chicken");
     if (eggs) out.push("Eggs");
     if (dairy) out.push("Paneer", "Curd");
-    out.push("Dal", "Chana", "Tofu", "Soya");
-    return out.slice(0, 4);
+    const no = mealFlags(x);
+    out.push("Dal", "Chana", ...(no.avoid.includes("soy") ? ["Sattu", "Sprouts"] : ["Tofu", "Soya"]));
+    return out.filter((p) => !(no.avoid.includes("egg") && p === "Eggs") && !(no.avoid.includes("dairy") && (p === "Paneer" || p === "Curd"))).slice(0, 4);
   }
 
   function videoCard(v) {
@@ -793,12 +862,16 @@
 
   function dietHtml(x, n, b) {
     const vegan = x.diet === "vegan";
-    const dairy = !vegan && x.dairy === "yes";
-    const eggs = x.diet === "nonveg" && (x.nonveg === "eggs" || x.nonveg === "both");
+    const avoid = mealFlags(x).avoid;
+    const dairy = !vegan && x.dairy === "yes" && !avoid.includes("dairy");
+    const eggs = x.diet === "nonveg" && (x.nonveg === "eggs" || x.nonveg === "both") && !avoid.includes("egg");
     const chicken = x.diet === "nonveg" && (x.nonveg === "chicken" || x.nonveg === "both");
 
-    let pattern = vegan ? "Vegan" : x.diet === "veg" ? "Vegetarian" : chicken && eggs ? "Chicken and eggs" : chicken ? "Chicken, no eggs" : "Eggs, no chicken";
+    const ateEggs = x.diet === "nonveg" && x.nonveg !== "chicken";
+    let pattern = vegan ? "Vegan" : x.diet === "veg" ? "Vegetarian" : chicken && ateEggs ? "Chicken and eggs" : chicken ? "Chicken, no eggs" : "Eggs, no chicken";
     pattern += vegan ? "" : dairy ? ", with dairy" : ", no dairy";
+    const allergic = avoid.filter((t) => t !== "dairy" && (t !== "egg" || ateEggs));
+    if (allergic.length) pattern += ", no " + listJoin(allergic.map((t) => ALLERGY_NAMES[t]));
 
     let proteins = [];
     if (chicken) proteins = proteins.concat(PROTEIN.chicken);
@@ -806,14 +879,20 @@
     if (dairy) proteins = proteins.concat(PROTEIN.dairy);
     else proteins = proteins.concat(PROTEIN.noDairySwap);
     proteins = proteins.concat(PROTEIN.plant);
+    // Leave out what she's allergic to.
+    const BAD = { soy: /soy|tofu/i, peanut: /peanut/i, treenut: /nuts/i, sesame: /sesame|til\b/i };
+    proteins = proteins.map((p) => (avoid.includes("peanut") || avoid.includes("treenut")) && /Peanuts, seeds and nuts/.test(p) ? "Pumpkin and sunflower seeds" : p)
+      .filter((p) => !avoid.some((a) => BAD[a] && BAD[a].test(p)));
+    if (avoid.includes("soy") && !dairy) proteins.push("Sattu drink");
 
 
     const quick = [];
     if (vegan) quick.push("Vegan? Ask your doctor about B12. Food alone rarely covers it.");
-    else if (!dairy) quick.push("No dairy? Get calcium from ragi, til, tofu and fortified soy milk.");
+    else if (!dairy) quick.push(`No dairy? Get calcium from ${listJoin(["ragi", !avoid.includes("sesame") && "til", !avoid.includes("soy") && "tofu and fortified soy milk", "greens"].filter(Boolean))}.`);
     if (!chicken && !eggs) quick.push("Dal plus roti or rice makes a complete protein.");
     quick.push("Chai and coffee an hour away from meals. They block iron.");
 
+    if (avoid.includes("gluten")) quick.push("No gluten? Jowar, bajra and ragi rotis, rice, millets and poha all work.");
     const goalClean = b.goal === "clean" || b.goal === "lose";
     return `
       <p class="sub"><span class="tagline">${esc(pattern)}</span>${x.diet === "veg" && x.dairy === "yes" ? ` <span class="muted-inline">Not you? Tap Personalise.</span>` : ""}</p>
@@ -823,20 +902,23 @@
       <p class="note">No calorie counting needed. Regular meals, protein each time, fewer fried snacks. And no crash diets, please.</p>
       <div class="deeper">
         ${more("Eat-clean basics", list(EAT_CLEAN.map(esc)), goalClean)}
-        ${icmrDay(b, dairy, eggs, chicken)}
-        ${lowOn(vegan, dairy, eggs, chicken)}
+        ${icmrDay(b, dairy, eggs, chicken, avoid)}
+        ${lowOn(vegan, dairy, eggs, chicken, avoid)}
         ${more("Swaps from across India", list(SWAPS.map((r) => `<strong>${esc(r[0])}:</strong> ${esc(r[1])}`)))}
         ${more("Fasting and festival days", list(FASTING.map(esc)))}
       </div>
     `;
   }
 
-  function icmrDay(b, dairy, eggs, chicken) {
+  function icmrDay(b, dairy, eggs, chicken, avoid) {
     const active = b.activity !== "desk";
     const d = active ? ICMR_DAY.moderate : ICMR_DAY.sedentary;
     const rows = d.rows.map((r) => {
       let [name, amt, looks] = r;
-      if (name === "Milk or curd" && !dairy) { name = "Fortified soy milk or soy curd"; }
+      if (name === "Milk or curd" && !dairy) {
+        if (avoid.includes("soy")) { name = "Calcium foods"; amt = "daily"; looks = "ragi, greens, sattu and rajma, since milk and soy are out"; }
+        else name = "Fortified soy milk or soy curd";
+      }
       if (name === "Pulses and beans" && (eggs || chicken)) { looks += `. Swap some for ${eggs && chicken ? "an egg or some chicken" : eggs ? "an egg" : "some chicken"}`; }
       return `<strong>${esc(name)}:</strong> ${esc(amt)} <span class="muted-inline">(${esc(looks)})</span>`;
     });
@@ -844,7 +926,7 @@
       `<p class="note">For ${active ? "a moderately active" : "a mostly sitting"} woman of about 55 kg: ${d.kcal} kcal, ${d.protein} g protein. Raw weights; the everyday sizes are our rough guide.</p>${list(rows)}`);
   }
 
-  function lowOn(vegan, dairy, eggs, chicken) {
+  function lowOn(vegan, dairy, eggs, chicken, avoid) {
     const animal = [dairy && "milk, curd and paneer", eggs && "eggs", chicken && "chicken"].filter(Boolean);
     const join = (a) => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
     const b12 = vegan || !animal.length
@@ -854,7 +936,8 @@
       `<strong>Iron (29 mg):</strong> 57% of Indian women are anaemic. Dals, greens, ragi, dates and jaggery, with lemon or amla${eggs || chicken ? ", plus " + join([eggs && "eggs", chicken && "chicken"].filter(Boolean)) : ""}.`,
       `<strong>B12 (2.2 µg):</strong> ${b12}`,
       "<strong>Vitamin D (600 IU):</strong> sunlight on your skin, regularly.",
-      `<strong>Calcium (1,000 mg):</strong> ${dairy ? "milk, curd, paneer, ragi, til." : "ragi, til, calcium-set tofu, fortified soy milk, greens."}`
+      `<strong>Calcium (1,000 mg):</strong> ${(dairy ? ["milk", "curd", "paneer", "ragi", !avoid.includes("sesame") && "til"]
+        : ["ragi", !avoid.includes("sesame") && "til", !avoid.includes("soy") && "calcium-set tofu", !avoid.includes("soy") && "fortified soy milk", "greens"]).filter(Boolean).join(", ")}.`
     ];
     return more("What Indian women often run low on",
       list(items) + `<p class="note">Daily amounts are ICMR-NIN's. A yearly blood test for haemoglobin, B12 and vitamin D is worth asking about. Supplements only on a doctor's advice.</p>`);
