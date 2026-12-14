@@ -13,6 +13,12 @@ A simple, free fitness and food guide for women, kept as bare as a search page. 
 
 The illustration of a woman lacing her sneaker (made in Figma) comes in 8 skin shades, from very light to deep (`img/hero-shade-1.webp` to `hero-shade-8.webp`). Only her chosen shade loads at first; the rest load when she opens the picker. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. There is no label for it: it is a small surprise for whoever taps her. The choice is saved with her plan.
 
+On the plan page the picture follows how active she said she is: `calm-shade-n.webp` for a mostly sitting day, the main picture for a bit of both, and `active-shade-n.webp` for a day on her feet or physical work. A set is used once it is added to `READY_SETS` in `app.js`; until then the main picture stands in.
+
+## Protein
+
+Protein follows ICMR-NIN 2020: 0.83 g per kg of body weight a day for adult women, the same at every activity level. Above a BMI of 25 it is worked on the weight for a BMI of 25.
+
 ## Streak
 
 Each day she can tick off that day's row (today's row is highlighted). The tracker shows her current streak, her best streak and the last 7 days. A tick can be undone the same day. Ticks are kept by local date, and stay when she edits or rebuilds her plan.

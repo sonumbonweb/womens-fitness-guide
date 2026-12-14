@@ -78,6 +78,24 @@
     ["Tan", "#b47a57"], ["Brown", "#976142"], ["Deep brown", "#75492f"], ["Deep", "#573424"]
   ];
   const shadeSrc = (i) => `img/hero-shade-${i + 1}.webp`;
+
+  // The plan-page picture follows how active she is: a calmer pose for a sitting day,
+  // a more active one for a day on her feet. Add a set to READY_SETS once its 8 images are in img/;
+  // until then, and if an image fails to load, the main picture stands in.
+  const POSE_SET = { desk: "calm", mixed: "hero", feet: "active", heavy: "active" };
+  const READY_SETS = new Set(["hero"]);
+  const missingSets = new Set();
+  const poseSet = () => {
+    const set = POSE_SET[state.basics && state.basics.activity] || "hero";
+    return READY_SETS.has(set) && !missingSets.has(set) ? set : "hero";
+  };
+  const poseSrc = (i) => `img/${poseSet()}-shade-${i + 1}.webp`;
+  $("poseImg").addEventListener("error", () => {
+    const set = poseSet();
+    if (set === "hero") return;
+    missingSets.add(set);
+    $("poseImg").setAttribute("src", poseSrc(state.extras.skin));
+  });
   const swatches = SHADES.map((s, i) =>
     `<button type="button" class="sw" data-i="${i}" style="--c:${s[1]}" aria-label="${s[0]}" aria-pressed="false"></button>`).join("");
   $("shadesHero").innerHTML = swatches;
@@ -87,7 +105,10 @@
   function loadOtherShades() {
     if (othersLoaded) return;
     othersLoaded = true;
-    SHADES.forEach((s, i) => { const im = new Image(); im.src = shadeSrc(i); });
+    SHADES.forEach((s, i) => {
+      const im = new Image(); im.src = shadeSrc(i);
+      if (poseSet() !== "hero") { const pm = new Image(); pm.src = poseSrc(i); }
+    });
   }
 
   // Tapping her opens the shades next to her; picking one closes them.
@@ -108,7 +129,8 @@
     i = Number.isInteger(+i) && SHADES[+i] ? +i : DEFAULT_SHADE;
     const src = shadeSrc(i);
     if ($("heroImg").getAttribute("src") !== src) $("heroImg").setAttribute("src", src);
-    if ($("poseImg").getAttribute("src") !== src) $("poseImg").setAttribute("src", src);
+    const pose = poseSrc(i);
+    if ($("poseImg").getAttribute("src") !== pose) $("poseImg").setAttribute("src", pose);
     document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
     state.extras.skin = i;
   }
@@ -295,7 +317,7 @@
 
   function bodyError() {
     const age = parseFloat($("age").value), height = parseFloat($("height").value), weight = parseFloat($("weight").value);
-    if (!age || !height || !weight) return "Age, height and weight, please.";
+    if (!age || !height || !weight) return "Height, weight and age, please.";
     if (age < 18) return "Made for adults (18+). For teens, a doctor or coach is the best guide.";
     if (age > 90) return "Double-check that age?";
     if (height < 120 || height > 210) return "Height in cm, like 160.";
@@ -417,11 +439,10 @@
     target = target.map((n) => round(n, 50));
     if (target[0] === target[1]) target[1] += 100;
 
-    // Protein: ICMR-NIN 2020 RDA is 0.83 g/kg. We suggest a little more for women who strength-train.
-    // Weight is capped at a BMI of 25 so numbers stay sensible.
+    // Protein: ICMR-NIN 2020 RDA, 0.83 g per kg body weight a day for adults, not scaled by activity.
+    // Above a BMI of 25 it is worked on the weight for a BMI of 25, so the figure stays sensible.
     const refWeight = Math.min(b.weight, 25 * m * m);
-    const pk = level === "starting" && x.place !== "gym" && goal !== "strength" && goal !== "lose" ? [0.83, 1.0] : [1.0, 1.2];
-    const protein = [round(refWeight * pk[0], 5), round(refWeight * pk[1], 5)];
+    const protein = Math.round(refWeight * 0.83);
     const waist = parseFloat(x.waist) || 0;
 
     let water = b.weight * 0.033;
@@ -459,6 +480,7 @@
     const x = state.extras;
     const level = levelFor(b);
     const n = numbers(b, x, level);
+    applyShade(x.skin); // picks the plan-page picture for her activity
 
     // Heading
     $("planTitle").textContent = b.name ? `${b.name}'s plan` : "Your plan";
@@ -467,7 +489,7 @@
     // Big numbers
     $("stats").innerHTML = [
       stat("kcal a day", `${fmt(n.target[0])}–${fmt(n.target[1])}`, "Eat about this much"),
-      stat("protein", `${n.protein[0]}–${n.protein[1]} g`, "Split across 3 meals"),
+      stat("protein", `${n.protein} g`, "Split across 3 meals"),
       stat("water", `${n.water.toFixed(1)} L`, "Sip through the day"),
       stat("steps", n.stepGoal.now, "Your daily target")
     ].join("");
@@ -641,7 +663,7 @@
     const goalClean = b.goal === "clean" || b.goal === "lose";
     return `
       <p class="sub"><span class="tagline">${esc(pattern)}</span>${x.diet === "veg" && x.dairy === "yes" ? ` <span class="muted-inline">Not you? Tap Personalise.</span>` : ""}</p>
-      <p class="note">About ${Math.round(n.protein[0] / 3)}–${Math.round(n.protein[1] / 3)} g protein at each main meal.</p>
+      <p class="note">About ${Math.round(n.protein / 3)} g protein at each main meal.</p>
       <h4>Protein ideas</h4>
       <div class="chips">${proteins.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
       <h4>A day on a plate</h4>
