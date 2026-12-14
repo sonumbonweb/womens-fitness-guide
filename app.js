@@ -90,12 +90,46 @@
     return READY_SETS.has(set) && !missingSets.has(set) ? set : "hero";
   };
   const poseSrc = (i) => `img/${poseSet()}-shade-${i + 1}.webp`;
+  const ART_ALT = {
+    hero: "A woman kneeling on a yoga mat in a bright gym, lacing her sneaker before a workout.",
+    calm: "A woman sitting cross-legged on a mat, stretching one arm over her head.",
+    active: "A woman in a squat, holding a light dumbbell in each hand.",
+    music: "A woman dancing with headphones on, one knee up and one arm in the air.",
+    walk: "A woman walking briskly in sneakers."
+  };
+  // One picture for each question: her goal, her usual day, her steps.
+  const STEP_SETS = ["active", "music", "walk"];
+  let stepNow = -1, stepTimer = 0;
+  const stepSrc = (set, i) => `img/${set}-shade-${i + 1}.webp`;
+  function preloadSteps(i) { STEP_SETS.forEach((set) => { const im = new Image(); im.src = stepSrc(set, i); }); }
+  function setStepArt(k, instant) {
+    const set = STEP_SETS[k], img = $("stepImg"), src = stepSrc(set, state.extras.skin);
+    stepNow = k;
+    clearTimeout(stepTimer);
+    const put = () => {
+      $("stepArt").dataset.set = set;
+      img.setAttribute("src", src);
+      img.setAttribute("alt", ART_ALT[set]);
+      img.classList.remove("out");
+    };
+    if (instant || !img.getAttribute("src") || img.getAttribute("src") === src) { put(); return; }
+    img.classList.add("out");
+    stepTimer = setTimeout(put, 160);
+  }
   $("poseImg").addEventListener("error", () => {
     const set = poseSet();
     if (set === "hero") return;
     missingSets.add(set);
     $("poseArt").dataset.set = "hero";
     $("poseImg").setAttribute("src", poseSrc(state.extras.skin));
+    $("poseImg").setAttribute("alt", ART_ALT.hero);
+  });
+  $("stepImg").addEventListener("error", () => {
+    const img = $("stepImg");
+    if ((img.getAttribute("src") || "").includes("hero-")) return;
+    $("stepArt").dataset.set = "hero";
+    img.setAttribute("src", shadeSrc(state.extras.skin));
+    img.setAttribute("alt", ART_ALT.hero);
   });
   const swatches = SHADES.map((s, i) =>
     `<button type="button" class="sw" data-i="${i}" style="--c:${s[1]}" aria-label="${s[0]}" aria-pressed="false"></button>`).join("");
@@ -133,8 +167,10 @@
     const pose = poseSrc(i);
     $("poseArt").dataset.set = poseSet();
     if ($("poseImg").getAttribute("src") !== pose) $("poseImg").setAttribute("src", pose);
+    $("poseImg").setAttribute("alt", ART_ALT[poseSet()]);
     document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
     state.extras.skin = i;
+    if (stepNow >= 0) setStepArt(stepNow, true);
   }
 
   document.querySelectorAll(".shades").forEach((g) => g.addEventListener("click", (e) => {
@@ -285,6 +321,7 @@
     void $(QS[q]).offsetWidth;
     $(QS[q]).classList.add("fade-in");
     $("formError").hidden = true;
+    setStepArt(q);
     bar(((q + 1) / (QS.length + 1)) * 100);
     const f = $(QS[q]).querySelector("input:checked, input");
     if (f) f.focus({ preventScroll: true });
@@ -304,6 +341,7 @@
     err.hidden = true;
     $("name").value = name;
     setHello(name);
+    preloadSteps(state.extras.skin);
     show("step1");
     goQ(0);
   });
@@ -444,7 +482,8 @@
       targetLabel = "set to keep you steady";
       if (goal === "lose") goalNote = "You're already in the healthy range, so no calorie cut. Strength and walks will make you feel firmer.";
     }
-    target = target.map((n) => round(n, 50));
+    // Never below 1,200 kcal a day, whatever the formula says for a very small frame.
+    target = target.map((n) => round(Math.max(n, 1200), 50));
     if (target[0] === target[1]) target[1] += 100;
 
     // Protein: ICMR-NIN 2020 RDA, 0.83 g per kg body weight a day for adults, not scaled by activity.
@@ -548,7 +587,7 @@
         <div class="dayview" id="dv${i}"${open ? "" : " hidden"}>${dayView(row, v, mealWeek[i], i === todayIdx)}</div>
       </li>`;
     }).join("");
-    $("groceryList").innerHTML = groceryHtml(mealWeek);
+    $("groceryList").innerHTML = groceryHtml(mealWeek, has.dairy);
 
     // Videos
     const keys = [];
@@ -644,11 +683,11 @@
     if (!$("remember").checked) return;
     try { localStorage.setItem(GKEY, JSON.stringify({ week: weekStart(), got })); } catch (e) { /* storage blocked */ }
   }
-  function groceryHtml(week) {
+  function groceryHtml(week, dairy) {
     const got = loadGot();
     return groceryList(week).map((g) => `<h4>${g.group}</h4><ul class="groc">${g.items.map((it) =>
       `<li><label><input type="checkbox" data-k="${it.key}"${got.includes(it.key) ? " checked" : ""} /> ${esc(it.label)} <span class="muted-inline">${it.amt}</span></label></li>`).join("")}</ul>`).join("")
-      + `<p class="note">Plus cooking oil or ghee, about 150 ml for the week, and your usual masalas.</p>`;
+      + `<p class="note">Plus cooking oil${dairy ? " or ghee" : ""}, about 150 ml for the week, and your usual masalas.</p>`;
   }
   $("groceryList").addEventListener("change", () => {
     saveGot([...$("groceryList").querySelectorAll("input:checked")].map((c) => c.dataset.k));

@@ -15,11 +15,13 @@ The illustration of a woman lacing her sneaker (made in Figma) comes in 8 skin s
 
 On the plan page the picture follows how active she said she is: `calm-shade-n.webp` for a mostly sitting day, the main picture for a bit of both, and `active-shade-n.webp` for a day on her feet or physical work. Every picture is shown whole and fades softly into the page on all sides (a CSS mask in `style.css`). If a picture fails to load, the main picture stands in.
 
+Each question has its own picture in her shade, which fades over as she moves between them: `active-shade-n.webp` for her goal, `music-shade-n.webp` (dancing with headphones) for her usual day, and `walk-shade-n.webp` for her steps.
+
 ## Meal plan
 
 Each day of the week opens when tapped, showing that day's workout (with its video), five meals (breakfast, mid-morning, lunch, evening, dinner) with everyday portions and roughly how much protein each carries, the day's total, and a tick for today's streak. Only one day is open at a time.
 
-The meals are Indian home dishes that rotate through the week (`meals.js`), picked for how she eats: vegan, vegetarian with or without dairy, eggs, chicken, or both. Grain portions grow or shrink to sit in her calorie range, and each day is checked to reach at least her protein figure. A grocery list for the week sits under the days; its ticks are kept on her device for that week. Calories, protein and grocery amounts per portion are our own rough estimates for home cooking.
+The meals are Indian home dishes that rotate through the week (`meals.js`), picked for how she eats: vegan, vegetarian with or without dairy, eggs, chicken, or both. Grain portions grow or shrink to sit in her calorie range (never planned below 1,200 kcal a day), and each day is checked to reach at least her protein figure. A grocery list for the week sits under the days; its ticks are kept on her device for that week. Calories, protein and grocery amounts per portion are our own rough estimates for home cooking.
 
 ## Protein
 

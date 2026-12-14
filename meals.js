@@ -59,7 +59,7 @@ const WEEK_MEALS = [
   [["upma", "boiledEgg|curd|soyCurd"], ["fruit"], ["rice", "chicken|chole", "salad", "chaas|-"], ["sprouts"], ["dalia", "dal", "salad"]]
 ];
 // Extra protein, in order, if a day falls short of her figure.
-const TOP_UPS = ["boiledEgg", "curd", "roastChana", "sprouts"];
+const TOP_UPS = ["boiledEgg", "curd", "roastChana", "sprouts", "soyMilk"];
 
 // Grocery list names, groups and how each item is counted.
 const GROCERY = {
@@ -89,6 +89,8 @@ function buildMealWeek(kcalTarget, proteinTarget, has) {
     const scalable = (list) => list.filter((it) => DISHES[it.id].step);
 
     // Grow the grains in each meal towards that meal's share of the day.
+    // Bigger targets get bigger portions, up to twice the usual maximum.
+    const boost = Math.min(2, Math.max(1, kcalTarget / 2200));
     meals.forEach((list, mi) => {
       const goal = kcalTarget * MEAL_SHARE[mi];
       let grew = true;
@@ -97,7 +99,7 @@ function buildMealWeek(kcalTarget, proteinTarget, has) {
         for (const it of scalable(list)) {
           const d = DISHES[it.id];
           const add = d.kcal * d.step;
-          if (it.q + d.step <= d.max && kcalOf(list) + add / 2 <= goal) { it.q += d.step; grew = true; }
+          if (it.q + d.step <= d.max * boost && kcalOf(list) + add / 2 <= goal) { it.q += d.step; grew = true; }
         }
       }
     });
@@ -106,23 +108,20 @@ function buildMealWeek(kcalTarget, proteinTarget, has) {
     const dayKcal = () => meals.reduce((s, l) => s + kcalOf(l), 0);
     const dayProt = () => meals.reduce((s, l) => s + protOf(l), 0);
     const extra = TOP_UPS.filter((id) => ok(id));
-    for (let i = 0; i < 2 && dayProt() < proteinTarget - 2 && extra.length; i++) {
-      const id = extra[i % extra.length];
-      const slot = i === 0 ? 3 : 1;
+    const addTo = (slot, id) => {
       const have = meals[slot].find((it) => it.id === id);
       if (have) have.q += 1; else meals[slot].push({ id, q: 1 });
-    }
+    };
+    for (let i = 0; i < 6 && dayProt() < proteinTarget && extra.length; i++) addTo(i % 2 ? 1 : 3, extra[i % extra.length]);
     // For higher targets, add a snack or two if the grains have reached their usual maximum.
-    const fillers = [["peanuts", 3], ["fruit", 1], [has.dairy ? "milk" : "soyMilk", 3]];
-    for (const [id, slot] of fillers) {
-      if (dayKcal() > kcalTarget - 120) break;
-      const have = meals[slot].find((it) => it.id === id);
-      if (have) have.q += 1; else meals[slot].push({ id, q: 1 });
-    }
+    const milk = has.dairy ? "milk" : "soyMilk";
+    const fillers = [["peanuts", 3], ["fruit", 1], [milk, 3], ["fruit", 3], [milk, 1], ["peanuts", 1]];
+    for (let i = 0; i < fillers.length * 3 && dayKcal() <= kcalTarget - 120; i++) addTo(fillers[i % fillers.length][1], fillers[i % fillers.length][0]);
+    // Trim grains back towards the calorie target, keeping the day at her protein figure.
     for (const mi of [4, 2, 0]) {
       for (const it of scalable(meals[mi])) {
         const d = DISHES[it.id];
-        while (dayKcal() - d.kcal * d.step / 2 > kcalTarget && it.q - d.step >= d.min) it.q -= d.step;
+        while (dayKcal() - d.kcal * d.step / 2 > kcalTarget && it.q - d.step >= d.min && dayProt() - d.p * d.step >= proteinTarget) it.q -= d.step;
       }
     }
     return {
