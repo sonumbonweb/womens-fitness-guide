@@ -17,6 +17,7 @@
     <!-- 1. Landing: name only -->
     <section id="welcome" class="screen">
       <h1 class="logo">MoveWell<span>.</span></h1>
+      <p class="tagline-main">Your week of workouts and food, made for you in a minute.</p>
       <form id="nameForm" class="search" novalidate>
         <label for="name" class="sr-only">Your name</label>
         <input type="text" id="name" maxlength="40" autocomplete="given-name" placeholder="Your name" required />
@@ -32,11 +33,13 @@
 
       <div class="q" id="q1">
         <h2 id="hello">Hi! Your goal?</h2>
+        <p class="hint1">Pick one. Your plan is built around it.</p>
         <fieldset class="goal-grid" id="goalGrid"><legend class="sr-only">Your goal</legend></fieldset>
       </div>
 
       <div class="q" id="q2" hidden>
         <h2>About you</h2>
+        <p class="hint1">So the numbers fit your body.</p>
         <div class="trio">
           <label>Age<input type="number" id="age" min="18" max="90" inputmode="numeric" placeholder="29" /></label>
           <label>Height, cm<input type="number" id="height" min="120" max="210" inputmode="decimal" placeholder="160" /></label>
@@ -47,6 +50,7 @@
 
       <div class="q" id="q3" hidden>
         <h2>Your usual day?</h2>
+        <p class="hint1">Pick the closest match.</p>
         <fieldset class="chips-big">
           <legend class="sr-only">Your usual day</legend>
           <label><input type="radio" name="day" value="desk" />Mostly sitting</label>
@@ -58,6 +62,7 @@
 
       <div class="q" id="q4" hidden>
         <h2>Steps a day?</h2>
+        <p class="hint1">A rough guess is fine.</p>
         <fieldset class="chips-big">
           <legend class="sr-only">Steps a day</legend>
           <label><input type="radio" name="stepband" value="low" />Under 3k</label>
@@ -93,6 +98,7 @@
           <li><i class="c3"></i>¼ grains</li>
         </ul>
       </div>
+      <p class="hint1">Fill every meal like this. Protein ideas for you:</p>
       <div class="chips" id="proteinChips"></div>
 
       <div class="links">

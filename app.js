@@ -327,10 +327,10 @@
 
     // Big numbers
     $("stats").innerHTML = [
-      stat("kcal a day", `${fmt(n.target[0])}–${fmt(n.target[1])}`),
-      stat("protein", `${n.protein[0]}–${n.protein[1]} g`),
-      stat("water", `${n.water.toFixed(1)} L`),
-      stat("steps", n.stepGoal.now)
+      stat("kcal a day", `${fmt(n.target[0])}–${fmt(n.target[1])}`, "Eat about this much"),
+      stat("protein", `${n.protein[0]}–${n.protein[1]} g`, "Split across 3 meals"),
+      stat("water", `${n.water.toFixed(1)} L`, "Sip through the day"),
+      stat("steps", n.stepGoal.now, "Your daily target")
     ].join("");
     $("bmiLine").textContent = `BMI ${n.bmi.toFixed(1)}, ${bmiWords(n.bmi)}. Energy is ${n.targetLabel}.`;
     $("goalNote").textContent = n.goalNote;
@@ -364,12 +364,13 @@
 
     $("week").innerHTML = plan.map((row, i) => {
       const kind = row[0] === "Rest" ? "rest" : row[0].startsWith("Walk") ? "walk" : (KIND[row[2]] || "walk");
-      const v = row[0] === "Rest" ? null : (row[2] ? VIDEOS[row[2]] : null);
-      const inner = `<span class="day">${DAYS[i]}</span>${svg(kind)}<span class="word">${KIND_LABEL[kind]}</span>`;
-      const tip = `${row[0]}: ${row[1]}`;
+      const v = row[2] ? VIDEOS[row[2]] : null;
+      const mins = v && v.mins ? `${v.mins} min · ` : "";
+      const line = `<span class="line"><b>${esc(row[0])}</b> <span>${mins}${esc(row[1])}</span></span>`;
+      const inner = `<span class="day">${DAYS[i]}</span>${svg(kind)}${line}`;
       return v
-        ? `<li class="k-${kind}"><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" title="${esc(tip)}" aria-label="${DAYS[i]}, ${esc(tip)} Opens the video">${inner}</a></li>`
-        : `<li class="k-${kind}"><span class="cell" title="${esc(tip)}">${inner}</span></li>`;
+        ? `<li class="k-${kind}"><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="${DAYS[i]}: ${esc(row[0])}, ${esc(row[1])} Tap to follow along">${inner}<span class="go"><span class="gw">Follow along </span>▶</span></a></li>`
+        : `<li class="k-${kind}"><span class="cell">${inner}</span></li>`;
     }).join("");
 
     // Videos
@@ -431,8 +432,8 @@
     if (best >= 0 && bestDist >= 2) plan[best] = swap.row.slice();
   }
 
-  function stat(k, v) {
-    return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  function stat(k, v, todo) {
+    return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div><div class="do">${todo}</div></div>`;
   }
 
   // Four short protein picks for the plate, matched to how she eats.
