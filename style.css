@@ -331,3 +331,41 @@ details.mini > :last-child { padding-bottom: 10px; }
   .topbar, #welcome, #step1, .tiny, .foot, details.pop > summary, #moreBox { display: none !important; }
   .video .thumb { display: none; }
 }
+
+/* ---------- Week days that open ---------- */
+.strip li > button.cell {
+  width: 100%; font: inherit; color: inherit; text-align: left; border: 0; cursor: pointer;
+  grid-template-columns: 38px 24px 1fr auto;
+}
+.strip li > button.cell:hover { box-shadow: var(--shadow); }
+.strip li > button.cell:focus-visible { outline: 2px solid var(--slate); outline-offset: 2px; }
+.strip .go { font-size: 18px; line-height: 1; transition: transform .2s ease; }
+.strip li.open .go { transform: rotate(45deg); }
+.strip li.open > button.cell { border-radius: 14px 14px 0 0; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.strip .line b { white-space: nowrap; }
+.dayview { background: #fff; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; padding: 4px 16px 14px; font-size: 14px; }
+.dv-move { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dv-move p { margin: 0; color: var(--text); }
+.dv-move b, .dv-eat b { color: var(--ink); }
+.btn.small { padding: 8px 16px; font-size: 13.5px; }
+.dv-eat { margin: 12px 0 4px; }
+.dv-eat span { color: var(--muted); font-size: 13px; }
+.dv-meals { list-style: none; padding: 0; margin: 0 0 10px; }
+.dv-meals li { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); align-items: baseline; }
+.dv-meals li:last-child { border-bottom: 0; }
+.dv-meals .mn { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.dv-meals .mi { color: var(--ink); }
+.dv-meals .mp { font-size: 12.5px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.tick-day { display: block; margin: 4px auto 0; }
+#week + .hint-s { margin: 8px 0 0; }
+.groceries { width: 100%; max-width: 560px; margin: 18px auto 0; text-align: left; }
+.groc { list-style: none; padding: 0; margin: 0 0 4px; columns: 2; column-gap: 18px; font-size: 14px; }
+.groc li { break-inside: avoid; padding: 3px 0; }
+.groc input { accent-color: var(--accent); margin-right: 6px; }
+.groc input:checked + * , .groc label:has(input:checked) { color: var(--muted); text-decoration: line-through; }
+@media (max-width: 560px) {
+  .strip li > button.cell { grid-template-columns: 34px 20px 1fr auto; }
+  .dv-meals li { grid-template-columns: 1fr auto; }
+  .dv-meals .mn { grid-column: 1 / -1; }
+  .groc { columns: 1; }
+}

@@ -196,6 +196,11 @@
     $("tickBtn").textContent = done ? "Ticked ✓ Tap to undo" : "Tick today";
     $("tickBtn").setAttribute("aria-pressed", String(done));
     $("tickBtn").classList.toggle("on", done);
+    document.querySelectorAll(".tick-day").forEach((t) => {
+      t.textContent = done ? "Ticked ✓" : "Tick today";
+      t.classList.toggle("on", done);
+      t.setAttribute("aria-pressed", String(done));
+    });
     let dots = "";
     for (let i = 6; i >= 0; i--) {
       const d = addDays(now, -i);
@@ -228,7 +233,8 @@
   $("delYes").addEventListener("click", () => {
     forgetProfile();
     ticks = [];
-    try { localStorage.removeItem(SKEY); } catch (e) { /* storage blocked */ }
+    try { localStorage.removeItem(SKEY); localStorage.removeItem(GKEY); } catch (e) { /* storage blocked */ }
+    $("groceryList").querySelectorAll("input:checked").forEach((c) => { c.checked = false; });
     $("delAsk").hidden = true;
     renderStreak();
   });
@@ -491,7 +497,7 @@
     // Big numbers
     $("stats").innerHTML = [
       stat("kcal a day", `${fmt(n.target[0])}–${fmt(n.target[1])}`, "Eat about this much"),
-      stat("protein", `${n.protein} g`, "Split across 3 meals"),
+      stat("protein", `${n.protein} g`, "Spread over your meals"),
       stat("water", `${n.water.toFixed(1)} L`, "Sip through the day"),
       stat("steps", n.stepGoal.now, "Your daily target")
     ].join("");
@@ -525,16 +531,24 @@
       ? "Desk days: stand up and move for 2 to 3 minutes every hour. Yes, even on rest days."
       : "On your feet all day? Good shoes, stretching and rest days count as training.";
 
+    // Week: each day opens to show that day's workout and meals.
+    const has = mealFlags(x);
+    const mealWeek = buildMealWeek((n.target[0] + n.target[1]) / 2, n.protein, has);
+    state.week = { plan, mealWeek };
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    if (state.openDay === undefined) state.openDay = todayIdx;
     $("week").innerHTML = plan.map((row, i) => {
       const kind = row[0] === "Rest" ? "rest" : row[0].startsWith("Walk") ? "walk" : (KIND[row[2]] || "walk");
       const v = row[2] ? VIDEOS[row[2]] : null;
       const mins = v && v.mins ? `${v.mins} min · ` : "";
+      const open = state.openDay === i;
       const line = `<span class="line"><b>${esc(row[0])}</b> <span>${mins}${esc(row[1])}</span></span>`;
-      const inner = `<span class="day">${DAYS[i]}</span>${svg(kind)}${line}`;
-      return v
-        ? `<li class="k-${kind}"><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="${DAYS[i]}: ${esc(row[0])}, ${esc(row[1])} Tap to follow along">${inner}<span class="go"><span class="gw">Follow along </span>▶</span></a></li>`
-        : `<li class="k-${kind}"><span class="cell">${inner}</span></li>`;
+      return `<li class="k-${kind}${open ? " open" : ""}">
+        <button type="button" class="cell" data-i="${i}" aria-expanded="${open}" aria-controls="dv${i}"><span class="day">${DAYS[i]}</span>${svg(kind)}${line}<span class="go" aria-hidden="true">+</span></button>
+        <div class="dayview" id="dv${i}"${open ? "" : " hidden"}>${dayView(row, v, mealWeek[i], i === todayIdx)}</div>
+      </li>`;
     }).join("");
+    $("groceryList").innerHTML = groceryHtml(mealWeek);
 
     // Videos
     const keys = [];
@@ -596,6 +610,65 @@
     if (best >= 0 && bestDist >= 2) plan[best] = swap.row.slice();
   }
 
+  function mealFlags(x) {
+    const vegan = x.diet === "vegan";
+    return {
+      dairy: !vegan && x.dairy === "yes",
+      eggs: x.diet === "nonveg" && x.nonveg !== "chicken",
+      chicken: x.diet === "nonveg" && x.nonveg !== "eggs"
+    };
+  }
+
+  function dayView(row, v, day, isToday) {
+    const mins = v && v.mins ? ` · ${v.mins} min` : "";
+    const move = `<div class="dv-move"><p><b>${esc(row[0])}</b>${mins}. ${esc(row[1])}</p>${v
+      ? `<a class="btn primary small" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Follow along ▶</a>`
+      : ""}</div>`;
+    const meals = day.meals.map((m) => `<li><span class="mn">${m.name}</span><span class="mi">${esc(m.items.map(sayItem).join(", "))}</span><span class="mp">${Math.round(m.p)} g</span></li>`).join("");
+    const tick = isToday ? `<button type="button" class="btn tick small tick-day">Tick today</button>` : "";
+    return `${move}
+      <p class="dv-eat"><b>Eat</b> <span>about ${fmt(Math.round(day.kcal / 10) * 10)} kcal · ${Math.round(day.p)} g protein</span></p>
+      <ul class="dv-meals">${meals}</ul>${tick}`;
+  }
+
+  // Grocery list for the week, with ticks kept on this device for the current week.
+  const GKEY = "movewell.grocery.v1";
+  const weekStart = () => { const d = new Date(); return dayKey(addDays(d, -((d.getDay() + 6) % 7))); };
+  function loadGot() {
+    try {
+      const g = JSON.parse(localStorage.getItem(GKEY) || "null");
+      return g && g.week === weekStart() && Array.isArray(g.got) ? g.got : [];
+    } catch (e) { return []; }
+  }
+  function saveGot(got) {
+    if (!$("remember").checked) return;
+    try { localStorage.setItem(GKEY, JSON.stringify({ week: weekStart(), got })); } catch (e) { /* storage blocked */ }
+  }
+  function groceryHtml(week) {
+    const got = loadGot();
+    return groceryList(week).map((g) => `<h4>${g.group}</h4><ul class="groc">${g.items.map((it) =>
+      `<li><label><input type="checkbox" data-k="${it.key}"${got.includes(it.key) ? " checked" : ""} /> ${esc(it.label)} <span class="muted-inline">${it.amt}</span></label></li>`).join("")}</ul>`).join("")
+      + `<p class="note">Plus cooking oil or ghee, about 150 ml for the week, and your usual masalas.</p>`;
+  }
+  $("groceryList").addEventListener("change", () => {
+    saveGot([...$("groceryList").querySelectorAll("input:checked")].map((c) => c.dataset.k));
+  });
+
+  // One day open at a time.
+  $("week").addEventListener("click", (e) => {
+    if (e.target.closest(".tick-day")) { $("tickBtn").click(); return; }
+    const btn = e.target.closest("button.cell");
+    if (!btn) return;
+    const i = +btn.dataset.i;
+    state.openDay = state.openDay === i ? -1 : i;
+    document.querySelectorAll("#week > li").forEach((li, j) => {
+      const open = state.openDay === j;
+      li.classList.toggle("open", open);
+      li.querySelector("button.cell").setAttribute("aria-expanded", String(open));
+      li.querySelector(".dayview").hidden = !open;
+    });
+  });
+
   function stat(k, v, todo) {
     return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div><div class="do">${todo}</div></div>`;
   }
@@ -646,15 +719,6 @@
     else proteins = proteins.concat(PROTEIN.noDairySwap);
     proteins = proteins.concat(PROTEIN.plant);
 
-    const base = dairy ? "dairy" : "noDairy";
-    const pick = {
-      breakfast: eggs ? "eggs" : base,
-      lunch: chicken ? "chicken" : eggs ? "eggs" : base,
-      snack: eggs && !chicken ? "eggs" : base,
-      dinner: chicken ? "chicken" : eggs ? "eggs" : base
-    };
-    const meals = ["breakfast", "lunch", "snack", "dinner"].map((m) =>
-      `<div class="meal"><b>${m}</b>${esc(MEALS[m][pick[m]])}</div>`).join("");
 
     const quick = [];
     if (vegan) quick.push("Vegan? Ask your doctor about B12. Food alone rarely covers it.");
@@ -665,11 +729,8 @@
     const goalClean = b.goal === "clean" || b.goal === "lose";
     return `
       <p class="sub"><span class="tagline">${esc(pattern)}</span>${x.diet === "veg" && x.dairy === "yes" ? ` <span class="muted-inline">Not you? Tap Personalise.</span>` : ""}</p>
-      <p class="note">About ${Math.round(n.protein / 3)} g protein at each main meal.</p>
       <h4>Protein ideas</h4>
       <div class="chips">${proteins.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
-      <h4>A day on a plate</h4>
-      <div class="meals">${meals}</div>
       ${list(quick.map(esc))}
       <p class="note">No calorie counting needed. Regular meals, protein each time, fewer fried snacks. And no crash diets, please.</p>
       <div class="deeper">
