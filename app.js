@@ -712,7 +712,7 @@
 
   /* ---------- Allergies ---------- */
   const ALLERGY_NAMES = {
-    peanut: "peanuts", treenut: "tree nuts", dairy: "dairy", gluten: "gluten", soy: "soy", egg: "eggs", fish: "fish and shellfish", sesame: "sesame"
+    peanut: "peanuts", treenut: "tree nuts", dairy: "dairy", gluten: "gluten", soy: "soy", egg: "eggs", fish: "seafood", sesame: "sesame"
   };
   // Words in the "other" box that we can match to an allergy we already swap for.
   const ALLERGY_WORDS = [
@@ -739,7 +739,7 @@
     const { tags, unmatched } = allergiesOf(x);
     if (!tags.length && !unmatched.length) return "";
     const lines = [];
-    if (tags.length) lines.push(`No ${esc(listJoin(tags.map((t) => ALLERGY_NAMES[t])))} in your meals or grocery list. We swapped in Indian alternatives.`);
+    if (tags.length) lines.push(`No ${esc(listJoin(tags.map((t) => ALLERGY_NAMES[t])).replace(/ and ([^,]*)$/, " or $1"))} in your meals or grocery list. We swapped in Indian alternatives.`);
     if (unmatched.length) lines.push(`We can't swap out ${esc(listJoin(unmatched.map((w) => `“${w}”`)))} for you, so check your meals for it.`);
     const short = week.filter((d) => d.p < protein * 0.95).length;
     if (short) lines.push(`With these swaps, ${short === 7 ? "most days come" : short === 1 ? "one day comes" : short + " days come"} in a little under your protein. An extra katori of dal${tags.includes("soy") ? "" : " or tofu"} or a sattu drink helps.`);
@@ -985,4 +985,14 @@
     showSaved(saved.savedAt || Date.now());
     show("results");
   }
+})();
+
+(() => {
+  const btn = document.getElementById("srcBtn"), list = document.getElementById("srcList");
+  if (!btn || !list) return;
+  btn.addEventListener("click", () => {
+    const open = list.hidden;
+    list.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
 })();
