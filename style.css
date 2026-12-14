@@ -318,7 +318,7 @@ details.mini > :last-child { padding-bottom: 10px; }
 .btn.tick { background: #fff; color: var(--ink); border: 1.5px solid var(--slate); padding: 10px 22px; }
 .btn.tick.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .streak .hint-s { margin: 10px 0 12px; }
-.strip li.today a, .strip li.today .cell { box-shadow: inset 0 0 0 2px var(--blush); background: #fff; }
+.strip li.today > a, .strip li.today .cell { box-shadow: inset 0 0 0 2px var(--blush); background: #fff; }
 .strip li.today .day { color: var(--accent); font-weight: 700; }
 .linkish.danger { color: var(--accent); }
 
