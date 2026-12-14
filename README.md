@@ -1,6 +1,6 @@
 # MoveWell
 
-A simple, free fitness and food guide for women. A short onboarding asks her name first, then her main goal (core strength, fitness, eating clean, gentle weight loss, strength, or easing stiffness and stress) and five quick details (age, height, weight, her usual day and her daily steps). She gets a short, scannable plan titled with her name and shaped by her goal, with the deeper detail (food groups, nutrients, swaps, sources) tucked behind taps:
+A simple, free fitness and food guide for women, kept as bare as a search page. The landing page is just a name box. Then one question per screen, answered with a tap: her goal (core strength, fitness, eating clean, gentle weight loss, strength, or easing stress and stiffness), age, height and weight, her usual day, and her daily steps. Her plan shows four big numbers, a 7-day strip of icons that link to each day's video, and a plate. Everything else sits behind "Personalise" and "More":
 
 - a 7-day movement plan matched to how active you already are
 - follow-along YouTube workouts (home, no equipment, or a basic gym if you have one)

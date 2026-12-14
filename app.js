@@ -42,7 +42,7 @@
 
   function showSaved(ts) {
     const when = new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-    $("savedText").textContent = `Saved on this device · ${when}. Only you can see it.`;
+    $("savedText").textContent = `Saved on this device, ${when}`;
     $("savedBar").hidden = false;
   }
 
@@ -54,6 +54,10 @@
     if (g) g.checked = true;
     $("age").value = b.age; $("height").value = b.height; $("weight").value = b.weight;
     $("activity").value = b.activity; $("steps").value = b.steps;
+    [["day", b.activity], ["stepband", b.steps]].forEach(([n, v]) => {
+      const el = document.querySelector(`input[name="${n}"][value="${v}"]`);
+      if (el) el.checked = true;
+    });
     $("waist").value = x.waist || "";
     Object.keys(x).forEach((name) => {
       const el = document.querySelector(`input[name="${name}"][value="${x[name]}"]`);
@@ -64,40 +68,106 @@
 
   $("forget").addEventListener("click", forgetProfile);
 
-  /* ---------- Onboarding: name first, then details and goal ---------- */
+  /* ---------- Onboarding: name, then one question per screen ---------- */
   const goalName = (k) => (GOALS.find((g) => g[0] === k) || [])[1] || "";
 
-  $("goalGrid").innerHTML = GOALS.map((g) =>
-    `<label class="goal"><input type="radio" name="goal" value="${g[0]}" /><b>${esc(g[1])}</b><small>${esc(g[2])}</small></label>`).join("");
+  const ICON = {
+    core: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/>',
+    fit: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    clean: '<path d="M5 19C5 11 11 5 19 5c0 8-6 14-14 14zM5 19l7-7"/>',
+    lose: '<path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/>',
+    strength: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+    ease: '<path d="M3 14c3-5 6-5 9 0s6 5 9 0M3 19h18"/>',
+    walk: '<path d="M5 12h12M13 7l5 5-5 5"/>',
+    stretch: '<path d="M3 14c3-5 6-5 9 0s6 5 9 0M3 19h18"/>',
+    cardio: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    rest: '<path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/>'
+  };
+  ICON.strengthDay = ICON.strength; ICON.coreDay = ICON.core;
+  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  $("goalGrid").insertAdjacentHTML("beforeend", GOALS.map((g) =>
+    `<label class="goal"><input type="radio" name="goal" value="${g[0]}" />${svg(g[0])}<b>${esc(g[1])}</b></label>`).join(""));
+
+  const QS = ["q1", "q2", "q3", "q4"];
+  let q = 0;
+
+  function bar(pct) {
+    $("bar").hidden = pct === null;
+    if (pct !== null) $("bar").firstElementChild.style.width = pct + "%";
+  }
 
   function show(id) {
     ["welcome", "step1", "results"].forEach((k) => { $(k).hidden = k !== id; });
     $(id).classList.remove("fade-in");
     void $(id).offsetWidth;
     $(id).classList.add("fade-in");
+    if (id === "welcome") bar(null);
+    if (id === "results") bar(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function goQ(i) {
+    q = Math.max(0, Math.min(QS.length - 1, i));
+    QS.forEach((id, j) => { $(id).hidden = j !== q; });
+    $(QS[q]).classList.remove("fade-in");
+    void $(QS[q]).offsetWidth;
+    $(QS[q]).classList.add("fade-in");
+    $("formError").hidden = true;
+    bar(((q + 1) / (QS.length + 1)) * 100);
+    const f = $(QS[q]).querySelector("input:checked, input");
+    if (f) f.focus({ preventScroll: true });
+  }
+
   function setHello(name) {
-    $("hello").textContent = name ? `Hi ${name}! What are we working on?` : "Hi! What are we working on?";
+    $("hello").textContent = name ? `Hi ${name}. Your goal?` : "Hi! Your goal?";
   }
 
   $("nameForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = $("name").value.replace(/\s+/g, " ").trim();
     const err = $("nameError");
-    if (!name) { err.textContent = "A name, a nickname, anything. We just like to know who we're planning for."; err.hidden = false; return; }
+    if (!name) { err.textContent = "A name or nickname, please."; err.hidden = false; return; }
     err.hidden = true;
     $("name").value = name;
     setHello(name);
     show("step1");
-    const first = document.querySelector('input[name="goal"]:checked') || document.querySelector('input[name="goal"]');
-    if (first) first.focus({ preventScroll: true });
+    goQ(0);
   });
 
-  $("backToName").addEventListener("click", () => { show("welcome"); $("name").focus({ preventScroll: true }); });
+  $("backToName").addEventListener("click", () => {
+    if (q > 0) goQ(q - 1);
+    else { show("welcome"); $("name").focus({ preventScroll: true }); }
+  });
 
-  /* ---------- Step 2: details ---------- */
+  // A tap answers the question and moves on.
+  $("goalGrid").addEventListener("change", () => setTimeout(() => goQ(1), 180));
+  $("next2").addEventListener("click", () => {
+    const msg = bodyError();
+    if (msg) { showError(msg); return; }
+    goQ(2);
+  });
+  $("q2").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("next2").click(); } });
+  document.querySelectorAll('input[name="day"]').forEach((el) => el.addEventListener("change", () => {
+    $("activity").value = el.value; setTimeout(() => goQ(3), 180);
+  }));
+  document.querySelectorAll('input[name="stepband"]').forEach((el) => el.addEventListener("change", () => {
+    $("steps").value = el.value;
+    setTimeout(() => $("basics").dispatchEvent(new Event("submit", { cancelable: true })), 180);
+  }));
+
+  function bodyError() {
+    const age = parseFloat($("age").value), height = parseFloat($("height").value), weight = parseFloat($("weight").value);
+    if (!age || !height || !weight) return "All three, please.";
+    if (age < 18) return "Made for adults (18+). For teens, a doctor or coach is the best guide.";
+    if (age > 90) return "Double-check that age?";
+    if (height < 120 || height > 210) return "Height in cm, like 160.";
+    if (weight < 30 || weight > 200) return "Weight in kg, like 58.";
+    return "";
+  }
+
+  function showError(msg) { $("formError").textContent = msg; $("formError").hidden = false; }
+
   $("basics").addEventListener("submit", (e) => {
     e.preventDefault();
     const age = parseFloat($("age").value);
@@ -107,18 +177,13 @@
     const steps = $("steps").value;
     const goal = (document.querySelector('input[name="goal"]:checked') || {}).value;
     const name = $("name").value.replace(/\s+/g, " ").trim();
-    const err = $("formError");
 
-    let msg = "";
-    if (!goal) msg = "Pick one goal to start. You can change it any time.";
-    else if (!age || !height || !weight || !activity || !steps) msg = "Just the five boxes below, then we're done.";
-    else if (age < 18) msg = "This one's built for adults (18+). For teens, a doctor, coach or PE teacher is the best guide.";
-    else if (age > 90) msg = "Double-check that age?";
-    else if (height < 120 || height > 210) msg = "Height in centimetres, please (like 160).";
-    else if (weight < 30 || weight > 200) msg = "Weight in kilograms, please (like 58).";
-
-    if (msg) { err.textContent = msg; err.hidden = false; return; }
-    err.hidden = true;
+    if (!goal) { goQ(0); showError("Pick a goal."); return; }
+    const bodyMsg = bodyError();
+    if (bodyMsg) { goQ(1); showError(bodyMsg); return; }
+    if (!activity) { goQ(2); showError("Pick one."); return; }
+    if (!steps) { goQ(3); showError("Pick one."); return; }
+    $("formError").hidden = true;
 
     state.basics = { name, goal, age, height, weight, activity, steps };
     if (!$("remember").checked) forgetProfile();
@@ -127,7 +192,7 @@
     show("results");
   });
 
-  $("editBasics").addEventListener("click", () => show("step1"));
+  $("editBasics").addEventListener("click", () => { show("step1"); goQ(0); });
 
   $("startOver").addEventListener("click", () => {
     $("nameForm").reset();
@@ -138,6 +203,7 @@
     forgetProfile();
     syncExtrasVisibility();
     $("moreBox").open = false;
+    $("moreAll").open = false;
     setHello("");
     show("welcome");
   });
@@ -167,6 +233,7 @@
     readExtras();
     render();
     saveProfile();
+    $("moreBox").open = false;
     $("results").scrollIntoView({ behavior: "smooth" });
   });
 
@@ -256,32 +323,26 @@
 
     // Heading
     $("planTitle").textContent = b.name ? `${b.name}'s plan` : "Your plan";
-    $("goalKicker").textContent = b.goal ? `Goal · ${goalName(b.goal)}` : "Your plan";
-    $("planSub").textContent = {
-      starting: "Small, doable, yours. Showing up beats being perfect.",
-      building: "You already move. Now we make it count.",
-      active: "You're active. Let's add muscle and smart rest."
-    }[level];
+    $("goalKicker").textContent = b.goal ? goalName(b.goal) : "Your plan";
 
-    // At a glance
+    // Big numbers
     $("stats").innerHTML = [
-      stat("BMI", n.bmi.toFixed(1), bmiWords(n.bmi)),
-      stat("Energy", `${fmt(n.target[0])}–${fmt(n.target[1])}`, `kcal/day ${n.targetShort}`),
-      stat("Protein", `${n.protein[0]}–${n.protein[1]} g`, "a day, across meals"),
-      stat("Water", `${n.water.toFixed(1)} L`, "more on hot days"),
-      stat("Steps", n.stepGoal.now, n.stepGoal.sub || "a day, for now")
+      stat("kcal a day", `${fmt(n.target[0])}–${fmt(n.target[1])}`),
+      stat("protein", `${n.protein[0]}–${n.protein[1]} g`),
+      stat("water", `${n.water.toFixed(1)} L`),
+      stat("steps", n.stepGoal.now)
     ].join("");
+    $("bmiLine").textContent = `BMI ${n.bmi.toFixed(1)}, ${bmiWords(n.bmi)}. Energy is ${n.targetLabel}.`;
     $("goalNote").textContent = n.goalNote;
     $("goalNote").hidden = !n.goalNote;
     $("snapshotNote").textContent =
-      `${n.stepGoal.next} The BMI ranges are the ones set for Asian Indians, lower than global ones (healthy is 18.5 to 22.9). ` +
-      `Energy is ${n.targetLabel}. BMI is a rough guide: it can't see muscle, and how you feel, sleep and move matters just as much.`;
+      `${n.stepGoal.next} BMI uses the Asian Indian ranges (healthy is 18.5 to 22.9). It's a rough guide: it can't see muscle.`;
     const wn = $("waistNote");
     if (n.waist >= 80) {
-      wn.textContent = `Waist ${n.waist} cm: at or over the 80 cm mark Indian guidelines flag for belly fat. Strength days, daily walks and less maida and sugar help most.`;
+      wn.textContent = `Waist ${n.waist} cm is over the 80 cm mark. Strength, walks and less maida help.`;
       wn.hidden = false;
     } else if (n.waist > 0) {
-      wn.textContent = `Waist ${n.waist} cm: under the 80 cm mark. Nice.`;
+      wn.textContent = `Waist ${n.waist} cm, under the 80 cm mark. Nice.`;
       wn.hidden = false;
     } else { wn.hidden = true; }
 
@@ -303,9 +364,12 @@
 
     $("week").innerHTML = plan.map((row, i) => {
       const kind = row[0] === "Rest" ? "rest" : row[0].startsWith("Walk") ? "walk" : (KIND[row[2]] || "walk");
-      const v = row[2] ? VIDEOS[row[2]] : null;
-      const link = v ? `<a class="play-link" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="Watch: ${esc(v.title)}">▶ Watch</a>` : "";
-      return `<li class="k-${kind}"><span class="day">${DAYS[i]}</span><span class="chip">${KIND_LABEL[kind]}</span><span class="what"><b>${esc(row[0])}</b> ${esc(row[1])}</span>${link}</li>`;
+      const v = row[0] === "Rest" ? null : (row[2] ? VIDEOS[row[2]] : null);
+      const inner = `<span class="day">${DAYS[i]}</span>${svg(kind)}<span class="word">${KIND_LABEL[kind]}</span>`;
+      const tip = `${row[0]}: ${row[1]}`;
+      return v
+        ? `<li class="k-${kind}"><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" title="${esc(tip)}" aria-label="${DAYS[i]}, ${esc(tip)} Opens the video">${inner}</a></li>`
+        : `<li class="k-${kind}"><span class="cell" title="${esc(tip)}">${inner}</span></li>`;
     }).join("");
 
     // Videos
@@ -325,6 +389,7 @@
 
     // Food
     $("diet").innerHTML = dietHtml(x, n, b);
+    $("proteinChips").innerHTML = topProteins(x).map((p) => `<span>${esc(p)}</span>`).join("");
 
     // Cycle
     const cyc = cycleHtml(x.cycle);
@@ -366,8 +431,22 @@
     if (best >= 0 && bestDist >= 2) plan[best] = swap.row.slice();
   }
 
-  function stat(k, v, s) {
-    return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  function stat(k, v) {
+    return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  }
+
+  // Four short protein picks for the plate, matched to how she eats.
+  function topProteins(x) {
+    const vegan = x.diet === "vegan";
+    const dairy = !vegan && x.dairy === "yes";
+    const eggs = x.diet === "nonveg" && x.nonveg !== "chicken";
+    const chicken = x.diet === "nonveg" && x.nonveg !== "eggs";
+    const out = [];
+    if (chicken) out.push("Chicken");
+    if (eggs) out.push("Eggs");
+    if (dairy) out.push("Paneer", "Curd");
+    out.push("Dal", "Chana", "Tofu", "Soya");
+    return out.slice(0, 4);
   }
 
   function videoCard(v) {
@@ -420,15 +499,11 @@
 
     const goalClean = b.goal === "clean" || b.goal === "lose";
     return `
-      <p class="sub"><span class="tagline">${esc(pattern)}</span>${x.diet === "veg" && x.dairy === "yes" ? ` <span class="muted-inline">Not you? Change it in “Make it more you”.</span>` : ""}</p>
-      <div class="plate">
-        <div class="half"><b>½ veggies</b>Sabzi, salad, greens</div>
-        <div class="qtr1"><b>¼ protein</b>${Math.round(n.protein[0] / 3)}–${Math.round(n.protein[1] / 3)} g a meal</div>
-        <div class="qtr2"><b>¼ grains</b>Roti, rice, millets</div>
-      </div>
-      <h3>Your protein heroes</h3>
+      <p class="sub"><span class="tagline">${esc(pattern)}</span>${x.diet === "veg" && x.dairy === "yes" ? ` <span class="muted-inline">Not you? Tap Personalise.</span>` : ""}</p>
+      <p class="note">About ${Math.round(n.protein[0] / 3)}–${Math.round(n.protein[1] / 3)} g protein at each main meal.</p>
+      <h4>Protein ideas</h4>
       <div class="chips">${proteins.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
-      <h3>A day on a plate</h3>
+      <h4>A day on a plate</h4>
       <div class="meals">${meals}</div>
       ${list(quick.map(esc))}
       <p class="note">No calorie counting needed. Regular meals, protein each time, fewer fried snacks. And no crash diets, please.</p>
