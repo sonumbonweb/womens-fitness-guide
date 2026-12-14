@@ -1,4 +1,4 @@
-/* Content for MoveWell. Every video below was checked as live on YouTube (via YouTube's oEmbed) on 14 Dec 2026. */
+/* Content for MoveWell. Every video below was checked as available on YouTube (via YouTube's oEmbed) on 14 Dec 2026. */
 
 const VIDEOS = {
   beginner: {
@@ -67,6 +67,12 @@ const VIDEOS = {
     channel: "Caroline Girvan",
     mins: 30, place: "gym", level: "Intermediate"
   },
+  cyp: {
+    id: "wruWTVgd6HU",
+    title: "Common Yoga Protocol (Ministry of AYUSH), English",
+    channel: "Morarji Desai National Institute of Yoga",
+    mins: null, place: "home", level: "All levels"
+  },
   treadmill: {
     id: "M0P64m0SXH4",
     title: "30 min treadmill walking workout for beginners",
@@ -85,7 +91,7 @@ const PLANS = {
       ["Walk + stretch", "A short walk, then office yoga to undo the sitting.", "desk"],
       ["Full body", "Low-impact full body. Try a few more reps than Monday.", "lowimpact"],
       ["Walk", "A longer walk at an easy, chatty pace.", "walk"],
-      ["Rest", "Rest, or light stretching if you feel stiff.", null]
+      ["Rest", "Rest, or the gentle Common Yoga Protocol if you feel like moving.", "cyp"]
     ],
     gym: [
       ["Gym basics", "Learn the main machines with a simple full body routine.", "gymBasics"],
@@ -94,7 +100,7 @@ const PLANS = {
       ["Core + stretch", "Low-impact pilates, then a short stretch.", "pilates"],
       ["Weights", "Start lifting light weights with good form.", "weights"],
       ["Walk", "A longer walk at an easy pace.", "walk"],
-      ["Rest", "Rest, or light stretching if you feel stiff.", null]
+      ["Rest", "Rest, or the gentle Common Yoga Protocol if you feel like moving.", "cyp"]
     ]
   },
   building: {
@@ -174,3 +180,50 @@ const MEALS = {
     chicken: "Grilled chicken with veggies, or dal and sabzi with 1 to 2 rotis"
   }
 };
+
+/* ICMR-NIN Dietary Guidelines for Indians 2024, Table 1.6 (woman, 55 kg). Raw weights.
+   The "everyday" sizes are our own rough conversions, not ICMR's. */
+const ICMR_DAY = {
+  sedentary: {
+    kcal: "1,660", protein: 57,
+    rows: [
+      ["Cereals and millets", "190 g", "about 6 rotis' worth across the day; make a quarter of it millets like ragi, jowar or bajra"],
+      ["Pulses and beans", "60 g", "about 2 katoris of cooked dal, chana or rajma"],
+      ["Milk or curd", "300 ml", "about 1½ glasses or katoris"],
+      ["Green leafy vegetables", "100 g", "a big handful of palak, methi or other saag"],
+      ["Other vegetables", "200 g", "about 2 katoris of sabzi or salad"],
+      ["Roots and tubers", "100 g", "1 medium potato, or some carrot or beetroot"],
+      ["Fruit", "100 g", "1 medium fruit"],
+      ["Nuts and seeds", "30 g", "a small handful"],
+      ["Oil and ghee", "25 g", "about 5 teaspoons across the day"]
+    ]
+  },
+  moderate: {
+    kcal: "2,125", protein: 72,
+    rows: [
+      ["Cereals and millets", "270 g", "about 8 to 9 rotis' worth across the day; make a quarter of it millets like ragi, jowar or bajra"],
+      ["Pulses and beans", "90 g", "about 3 katoris of cooked dal, chana or rajma"],
+      ["Milk or curd", "300 ml", "about 1½ glasses or katoris"],
+      ["Green leafy vegetables", "100 g", "a big handful of palak, methi or other saag"],
+      ["Other vegetables", "200 g", "about 2 katoris of sabzi or salad"],
+      ["Roots and tubers", "100 g", "1 medium potato, or some carrot or beetroot"],
+      ["Fruit", "100 g", "1 medium fruit"],
+      ["Nuts and seeds", "40 g", "a generous handful"],
+      ["Oil and ghee", "30 g", "about 6 teaspoons across the day"]
+    ]
+  }
+};
+
+const SWAPS = [
+  ["North", "besan or moong chilla, dal or paneer paratha with little oil, rajma or chole with rice and salad"],
+  ["South", "idli or dosa with sambar, pesarattu, ragi dosa or ragi mudde with sambar"],
+  ["West", "thepla with curd, poha with peanuts and vegetables, jowar bhakri with usal"],
+  ["East and North-east", "chirer pulao with vegetables, dal and rice with plenty of saag, a glass of sattu"]
+];
+
+const FASTING = [
+  "On fasting days, pick a walk or gentle yoga over HIIT or heavy weights.",
+  "If your fast allows food, build it around protein: curd or paneer if you have dairy, peanuts, rajgira or kuttu roti, plus fruit. Keep sabudana and fried snacks small.",
+  "On a nirjala (no-water) fast, skip the workout and drink plenty of water once you break it.",
+  "At festivals, enjoy the food. There's no need to skip meals before or after to make up for it."
+];

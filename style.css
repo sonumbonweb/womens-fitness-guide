@@ -51,6 +51,9 @@ h3 { font-size: 16px; margin: 18px 0 6px; }
 
 .lead { color: var(--muted); margin: 0 0 20px; }
 .sub { color: var(--muted); margin: 0 0 14px; }
+.muted-inline { color: var(--muted); font-size: 14px; }
+.sources a { color: var(--accent); }
+#week a, .note a { color: var(--accent); font-weight: 600; }
 .muted { color: var(--muted); font-weight: 400; display: block; font-size: 14px; }
 
 form label { display: block; font-weight: 500; font-size: 15px; margin-bottom: 16px; }

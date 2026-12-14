@@ -6,6 +6,8 @@ A simple, free fitness and food guide for women. Answer five quick questions (ag
 - follow-along YouTube workouts (home, no equipment, or a basic gym if you have one)
 - general food guidance and a sample day for vegetarian, vegan, eggs, chicken, dairy or no dairy
 - gentle guidance on training through your cycle, if you choose to share it
+- guidance tailored for Indian women: Asian Indian BMI and waist cut-offs, ICMR-NIN food groups and nutrient amounts, regional meal swaps, fasting-day tips and the Ministry of AYUSH Common Yoga Protocol
+- a "How this works and sources" section that links every guideline used and marks our own rules of thumb
 
 Everything runs in the browser and nothing is sent anywhere. If you tick "Save my plan on this device", your answers are kept in your browser (localStorage) so your plan is there when you come back. "Delete saved plan" or "Start over" removes them.
 

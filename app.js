@@ -6,7 +6,7 @@
 
   const state = {
     basics: null,
-    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip" }
+    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "" }
   };
 
   const round = (n, to) => Math.round(n / to) * to;
@@ -15,7 +15,7 @@
 
   /* ---------- Saving on this device ---------- */
   const KEY = "movewell.profile.v1";
-  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip" };
+  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "" };
 
   function saveProfile() {
     if (!state.basics || !$("remember").checked) return;
@@ -50,6 +50,7 @@
     const b = state.basics, x = state.extras;
     $("age").value = b.age; $("height").value = b.height; $("weight").value = b.weight;
     $("activity").value = b.activity; $("steps").value = b.steps;
+    $("waist").value = x.waist || "";
     Object.keys(x).forEach((name) => {
       const el = document.querySelector(`input[name="${name}"][value="${x[name]}"]`);
       if (el) el.checked = true;
@@ -115,7 +116,8 @@
       diet: val("diet"),
       nonveg: val("nonveg"),
       dairy: val("diet") === "vegan" ? "no" : val("dairy"),
-      cycle: val("cycle")
+      cycle: val("cycle"),
+      waist: $("waist").value
     };
   }
 
@@ -143,7 +145,7 @@
     return level;
   }
 
-  function numbers(b) {
+  function numbers(b, x, level) {
     const m = b.height / 100;
     const bmi = b.weight / (m * m);
     // Mifflin-St Jeor equation for women
@@ -158,7 +160,7 @@
     if (bmi < 18.5) {
       target = [maintain + 150, maintain + 300];
       targetLabel = "to gently gain";
-    } else if (bmi >= 25) {
+    } else if (bmi >= 23) {
       target = [Math.max(floor, maintain - 400), Math.max(floor, maintain - 250)];
       targetLabel = "for slow, steady fat loss";
     } else {
@@ -168,9 +170,12 @@
     target = target.map((n) => round(n, 50));
     if (target[0] === target[1]) target[1] += 100;
 
-    // Protein: 1.0–1.2 g per kg, using a weight capped at a BMI of 25 so numbers stay sensible
+    // Protein: ICMR-NIN 2020 RDA is 0.83 g/kg. We suggest a little more for women who strength-train.
+    // Weight is capped at a BMI of 25 so numbers stay sensible.
     const refWeight = Math.min(b.weight, 25 * m * m);
-    const protein = [round(refWeight * 1.0, 5), round(refWeight * 1.2, 5)];
+    const pk = level === "starting" && x.place !== "gym" ? [0.83, 1.0] : [1.0, 1.2];
+    const protein = [round(refWeight * pk[0], 5), round(refWeight * pk[1], 5)];
+    const waist = parseFloat(x.waist) || 0;
 
     let water = b.weight * 0.033;
     if (b.activity === "feet" || b.activity === "heavy") water += 0.4;
@@ -183,15 +188,14 @@
       high: { now: "Keep your current steps", next: "You move a lot. Strength work and rest matter more for you than more steps." }
     }[b.steps];
 
-    return { bmi, maintain: round(maintain, 50), target, targetLabel, protein, water, stepGoal };
+    return { bmi, maintain: round(maintain, 50), target, targetLabel, protein, water, stepGoal, waist };
   }
 
   function bmiWords(bmi) {
-    if (bmi < 18.5) return "below the usual healthy range";
-    if (bmi < 23) return "in the healthy range";
-    if (bmi < 25) return "in the healthy range, near the upper end for South Asian women";
-    if (bmi < 30) return "above the usual healthy range";
-    return "well above the usual healthy range";
+    if (bmi < 18.5) return "below the healthy range";
+    if (bmi < 23) return "in the healthy range for Indian adults";
+    if (bmi < 25) return "overweight range for Indian adults";
+    return "obesity range for Indian adults";
   }
 
   /* ---------- Render ---------- */
@@ -199,8 +203,8 @@
     const b = state.basics;
     if (!b) return;
     const x = state.extras;
-    const n = numbers(b);
     const level = levelFor(b);
+    const n = numbers(b, x, level);
 
     // Snapshot
     $("stats").innerHTML = [
@@ -211,7 +215,15 @@
     ].join("");
     $("snapshotNote").textContent =
       `Step goal: ${n.stepGoal.now} a day. ${n.stepGoal.next} ` +
-      "BMI is only a rough guide. It doesn't see muscle, and how you feel, sleep and move matters just as much.";
+      "We use the BMI ranges set for Asian Indians, which are lower than global ones (healthy is 18.5 to 22.9). BMI is only a rough guide: it doesn't see muscle, and how you feel, sleep and move matters just as much.";
+    const wn = $("waistNote");
+    if (n.waist >= 80) {
+      wn.textContent = `Your waist (${n.waist} cm) is at or above 80 cm, the level Indian guidelines flag for belly fat in women, even when BMI looks normal. Strength training, daily walks and fewer refined carbs (maida, sugar, fried snacks) help most.`;
+      wn.hidden = false;
+    } else if (n.waist > 0) {
+      wn.textContent = `Your waist (${n.waist} cm) is under 80 cm, the level Indian guidelines flag for belly fat in women.`;
+      wn.hidden = false;
+    } else { wn.hidden = true; }
 
     // Weekly plan
     const plan = PLANS[level][x.place === "gym" ? "gym" : "home"].map((row) => row.slice());
@@ -229,7 +241,8 @@
     const deskTip = b.activity === "desk" || b.activity === "mixed"
       ? " Since you sit a lot, stand up and move for 2 to 3 minutes every 45 to 60 minutes, even on rest days."
       : " Since you're on your feet a lot, good shoes, stretching and rest days count as training too.";
-    $("planIntro").textContent = intro + deskTip;
+    const homeTip = b.activity === "mixed" ? " Housework and running errands count as movement, but they rarely build strength, so keep the strength days." : "";
+    $("planIntro").textContent = intro + deskTip + homeTip;
 
     $("week").innerHTML = plan.map((row, i) => {
       const v = row[2] ? VIDEOS[row[2]] : null;
@@ -243,15 +256,17 @@
     if ((b.activity === "desk" || b.activity === "mixed") && !keys.includes("desk")) keys.push("desk");
     if (onFeet && !keys.includes("standing")) keys.push("standing");
     if ((x.cycle === "regular" || x.cycle === "irregular") && !keys.includes("cramps")) keys.push("cramps");
+    if (!keys.includes("cyp")) keys.push("cyp");
     if (x.place === "gym") ["gymBasics", "treadmill"].forEach((k) => { if (!keys.includes(k)) keys.push(k); });
 
     $("videoIntro").textContent = x.place === "gym"
       ? "Home videos need no equipment. Gym videos use dumbbells, weights or a treadmill. Each opens on YouTube."
       : "All of these need no equipment, just a mat or a towel. Each opens on YouTube. Got gym access? Tell us below.";
     $("videos").innerHTML = keys.map((k) => videoCard(VIDEOS[k])).join("");
+    $("hindiYoga").hidden = false;
 
     // Diet
-    $("diet").innerHTML = dietHtml(x, n);
+    $("diet").innerHTML = dietHtml(x, n, b);
 
     // Cycle
     const cyc = cycleHtml(x.cycle);
@@ -276,7 +291,7 @@
     </a>`;
   }
 
-  function dietHtml(x, n) {
+  function dietHtml(x, n, b) {
     const vegan = x.diet === "vegan";
     const dairy = !vegan && x.dairy === "yes";
     const eggs = x.diet === "nonveg" && (x.nonveg === "eggs" || x.nonveg === "both");
@@ -307,7 +322,7 @@
     if (vegan || !dairy) notes.push("Without dairy, get calcium from ragi, sesame (til), calcium-set tofu, fortified soy milk, rajma and green leafy vegetables.");
     if (vegan) notes.push("On a vegan diet, vitamin B12 is hard to get from food. Ask your doctor about a B12 test or supplement. Add flax, chia or walnuts for omega-3.");
     if (!chicken && !eggs) notes.push("Pair dal or chana with a grain (rice, roti) across the day for a complete protein, and add a protein at every meal.");
-    notes.push("For iron, eat dals, greens, dates and jaggery with something sour (lemon, amla, tomato). Keep tea and coffee an hour away from meals.");
+    notes.push("Have tea and coffee an hour away from meals. They block iron.");
 
     return `
       <p class="sub">Showing ideas for your diet: <strong>${pattern}</strong>. ${x.diet === "veg" && x.dairy === "yes" ? "You can change this under “Want a more personal plan?”." : ""}</p>
@@ -322,8 +337,47 @@
       <h3>A sample day</h3>
       <div class="meals">${meals}</div>
       <div class="callout">${notes.map(esc).join("<br><br>")}</div>
+      ${icmrDay(x, b, dairy, eggs, chicken)}
+      ${lowOn(vegan, dairy, eggs, chicken)}
+      <h3>Swap ideas from across India</h3>
+      <ul class="clean">${SWAPS.map((r) => `<li><strong>${esc(r[0])}:</strong> ${esc(r[1])}</li>`).join("")}</ul>
+      <h3>On fasting and festival days</h3>
+      <ul class="clean">${FASTING.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       <p class="note">Aim to eat close to ${fmt(n.target[0])}–${fmt(n.target[1])} kcal on most days. You don't need to count every calorie: regular meals, a palm-sized protein each time and fewer fried snacks and sugary drinks get you most of the way. Please don't go on crash diets or skip meals.</p>
     `;
+  }
+
+  function icmrDay(x, b, dairy, eggs, chicken) {
+    const active = b.activity !== "desk";
+    const d = active ? ICMR_DAY.moderate : ICMR_DAY.sedentary;
+    const rows = d.rows.map((r) => {
+      let [name, amt, looks] = r;
+      if (name === "Milk or curd" && !dairy) { name = "Fortified soy milk or soy curd"; }
+      if (name === "Pulses and beans" && (eggs || chicken)) { looks += `. You can swap some of this for ${eggs && chicken ? "an egg or a piece of chicken" : eggs ? "an egg" : "a piece of chicken"}`; }
+      return `<li><strong>${esc(name)}:</strong> ${esc(amt)} <span class="muted-inline">(${esc(looks)})</span></li>`;
+    }).join("");
+    return `
+      <h3>A day in food groups, the ICMR-NIN way</h3>
+      <p class="sub">India's national nutrition institute suggests roughly this for ${active ? "a moderately active" : "a sitting-most-of-the-day"} woman of about 55 kg (about ${d.kcal} kcal and ${d.protein} g protein). Scale a little up or down for your size. Amounts are raw weights; the everyday sizes are our rough guide.</p>
+      <ul class="clean">${rows}</ul>`;
+  }
+
+  function lowOn(vegan, dairy, eggs, chicken) {
+    const animal = [dairy && "milk, curd and paneer", eggs && "eggs", chicken && "chicken"].filter(Boolean);
+    const list = (a) => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
+    let b12;
+    if (vegan || !animal.length) b12 = "It comes mainly from animal foods, so " + (vegan ? "on a vegan diet" : "without dairy, eggs or meat") + " please ask your doctor about a test or supplement.";
+    else b12 = (animal.length > 1 || dairy ? "Your best sources are " : "Your best source is ") + list(animal) + "." + (!eggs && !chicken ? " Vegetarians often run low, so have dairy every day." : "");
+    const items = [
+      ["Iron", "57% of Indian women aged 15 to 49 are anaemic (NFHS-5). ICMR suggests 29 mg a day. Eat dals, greens, ragi, rajgira, dates and jaggery with something sour (lemon, amla, tomato)" + (eggs || chicken ? ", plus " + list([eggs && "eggs", chicken && "chicken"].filter(Boolean)) : "") + "."],
+      ["Vitamin B12", "ICMR suggests 2.2 µg a day. " + b12],
+      ["Vitamin D", "Many Indians run low despite the sun. ICMR suggests regular sunlight on your skin, and 600 IU a day."],
+      ["Calcium", "ICMR suggests 1,000 mg a day. " + (dairy ? "Milk, curd and paneer are the easiest sources, plus ragi and til." : "Try ragi, til, calcium-set tofu, fortified soy milk and greens.")]
+    ];
+    return `
+      <h3>What Indian women often run low on</h3>
+      <ul class="clean">${items.map((r) => `<li><strong>${r[0]}:</strong> ${esc(r[1])}</li>`).join("")}</ul>
+      <p class="note">A yearly blood test for haemoglobin, B12 and vitamin D is worth asking your doctor about. Please take iron, B12 or vitamin D supplements only on a doctor's advice.</p>`;
   }
 
   function cycleHtml(c) {
@@ -340,10 +394,11 @@
     if (c === "irregular") {
       return `
         <p class="sub">Irregular cycles are common, and a doctor can help find out why.</p>
-        <div class="callout warm">Please see a gynaecologist if your cycles are often longer than 35 days, you miss periods for three months or more, or bleeding is very heavy or painful. Stress, sudden weight change, under-eating, over-training, thyroid issues or PCOS can all play a part, and only a doctor can tell which.</div>
+        <div class="callout warm">Please see a gynaecologist if your periods are irregular or your usual pattern changes, if they last more than a week, if you spot between periods, if they come with tiredness, unwanted facial hair or acne, or if you're finding it hard to get pregnant. Stress, big weight changes, over-training, thyroid problems or PCOS can all play a part, and only a doctor can tell which.</div>
+        <p class="note">PCOS affects an estimated 10 to 13% of women worldwide, and most don't know they have it (WHO). Healthy eating and regular movement help with PCOS even when weight doesn't change.</p>
         <ul class="clean">
           <li>Steady, moderate exercise helps most: strength two or three times a week, plus daily walking.</li>
-          <li>Avoid crash diets and very intense training while you sort it out. Under-eating can make cycles more irregular.</li>
+          <li>Avoid crash diets and very intense training while you sort it out. Under-eating and over-training can both make cycles more irregular.</li>
           <li>Eat regular meals with protein and fibre, and go easy on sugary foods and drinks.</li>
           <li>Sleep and stress matter. The yoga videos above are a gentle way to wind down.</li>
         </ul>`;
