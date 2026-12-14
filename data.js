@@ -81,6 +81,26 @@ const VIDEOS = {
   }
 };
 
+/* Goals shown in step 2. [key, title, short line] */
+const GOALS = [
+  ["core", "Increase core strength", "A stronger middle, better posture"],
+  ["fit", "Be more fit", "More stamina for everyday life"],
+  ["clean", "Eat clean", "Simpler, home-cooked food"],
+  ["lose", "Lose weight gently", "Slow, steady and sustainable"],
+  ["strength", "Build strength", "Stronger arms, legs and back"],
+  ["ease", "Ease stiffness and stress", "Move freely, feel calmer"]
+];
+
+/* Eat-clean basics, in line with ICMR-NIN's 2024 Dietary Guidelines for Indians */
+const EAT_CLEAN = [
+  "Cook at home on most days and go easy on oil, ghee and salt.",
+  "Pick whole grains and millets (jowar, bajra, ragi) over maida and white bread.",
+  "Cut down on packaged foods high in fat, sugar and salt: chips, namkeen, biscuits, instant noodles. Read the label before you buy.",
+  "Drink water, chaas or nimbu pani instead of sugary drinks, packaged juices and colas.",
+  "Eat whole fruit rather than juice, and some vegetables at every meal.",
+  "Keep sweets and fried snacks for festivals and weekends, not every day."
+];
+
 /* Weekly plans. Each entry: [label, short description, video key or null] */
 const PLANS = {
   starting: {

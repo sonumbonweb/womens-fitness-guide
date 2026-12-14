@@ -48,6 +48,10 @@
 
   function fillForms() {
     const b = state.basics, x = state.extras;
+    $("name").value = b.name || "";
+    setHello(b.name || "");
+    const g = b.goal && document.querySelector(`input[name="goal"][value="${b.goal}"]`);
+    if (g) g.checked = true;
     $("age").value = b.age; $("height").value = b.height; $("weight").value = b.weight;
     $("activity").value = b.activity; $("steps").value = b.steps;
     $("waist").value = x.waist || "";
@@ -60,7 +64,40 @@
 
   $("forget").addEventListener("click", forgetProfile);
 
-  /* ---------- Step 1 ---------- */
+  /* ---------- Onboarding: name first, then details and goal ---------- */
+  const goalName = (k) => (GOALS.find((g) => g[0] === k) || [])[1] || "";
+
+  $("goalGrid").innerHTML = GOALS.map((g) =>
+    `<label class="goal"><input type="radio" name="goal" value="${g[0]}" /><b>${esc(g[1])}</b><small>${esc(g[2])}</small></label>`).join("");
+
+  function show(id) {
+    ["welcome", "step1", "results"].forEach((k) => { $(k).hidden = k !== id; });
+    $(id).classList.remove("fade-in");
+    void $(id).offsetWidth;
+    $(id).classList.add("fade-in");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function setHello(name) {
+    $("hello").textContent = name ? `Nice to meet you, ${name}.` : "Nice to meet you.";
+  }
+
+  $("nameForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("name").value.replace(/\s+/g, " ").trim();
+    const err = $("nameError");
+    if (!name) { err.textContent = "Please tell us your name, or a nickname, to begin."; err.hidden = false; return; }
+    err.hidden = true;
+    $("name").value = name;
+    setHello(name);
+    show("step1");
+    const first = document.querySelector('input[name="goal"]:checked') || document.querySelector('input[name="goal"]');
+    if (first) first.focus({ preventScroll: true });
+  });
+
+  $("backToName").addEventListener("click", () => { show("welcome"); $("name").focus({ preventScroll: true }); });
+
+  /* ---------- Step 2: details ---------- */
   $("basics").addEventListener("submit", (e) => {
     e.preventDefault();
     const age = parseFloat($("age").value);
@@ -68,10 +105,13 @@
     const weight = parseFloat($("weight").value);
     const activity = $("activity").value;
     const steps = $("steps").value;
+    const goal = (document.querySelector('input[name="goal"]:checked') || {}).value;
+    const name = $("name").value.replace(/\s+/g, " ").trim();
     const err = $("formError");
 
     let msg = "";
-    if (!age || !height || !weight || !activity || !steps) msg = "Please answer all five questions.";
+    if (!goal) msg = "Please pick the goal that matters most to you right now.";
+    else if (!age || !height || !weight || !activity || !steps) msg = "Please answer all five questions.";
     else if (age < 18) msg = "This guide is made for adults (18+). For teens, a doctor, coach or school PE teacher is the best person to help plan exercise and food.";
     else if (age > 90) msg = "Please check the age you entered.";
     else if (height < 120 || height > 210) msg = "Please enter your height in centimetres (for example 160).";
@@ -80,22 +120,17 @@
     if (msg) { err.textContent = msg; err.hidden = false; return; }
     err.hidden = true;
 
-    state.basics = { age, height, weight, activity, steps };
+    state.basics = { name, goal, age, height, weight, activity, steps };
     if (!$("remember").checked) forgetProfile();
     render();
     saveProfile();
-    $("step1").hidden = true;
-    $("results").hidden = false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    show("results");
   });
 
-  $("editBasics").addEventListener("click", () => {
-    $("results").hidden = true;
-    $("step1").hidden = false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  $("editBasics").addEventListener("click", () => show("step1"));
 
   $("startOver").addEventListener("click", () => {
+    $("nameForm").reset();
     $("basics").reset();
     $("extras").reset();
     state.basics = null;
@@ -103,9 +138,8 @@
     forgetProfile();
     syncExtrasVisibility();
     $("moreBox").open = false;
-    $("results").hidden = true;
-    $("step1").hidden = false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setHello("");
+    show("welcome");
   });
 
   /* ---------- Step 2 (optional) ---------- */
@@ -146,6 +180,7 @@
   }
 
   function numbers(b, x, level) {
+    const goal = b.goal;
     const m = b.height / 100;
     const bmi = b.weight / (m * m);
     // Mifflin-St Jeor equation for women
@@ -157,15 +192,21 @@
 
     let target, targetLabel;
     const floor = Math.max(1400, bmr * 1.1);
+    let goalNote = "";
     if (bmi < 18.5) {
       target = [maintain + 150, maintain + 300];
       targetLabel = "to gently gain";
-    } else if (bmi >= 23) {
+      if (goal === "lose") goalNote = "Your BMI is below the healthy range, so we don't suggest losing weight. Please talk to a doctor if you're worried about your weight.";
+    } else if (goal === "strength" && bmi < 25) {
+      target = [maintain - 100, maintain + 100];
+      targetLabel = "to fuel your strength work";
+    } else if (bmi >= 23 || (goal === "lose" && bmi >= 21)) {
       target = [Math.max(floor, maintain - 400), Math.max(floor, maintain - 250)];
       targetLabel = "for slow, steady fat loss";
     } else {
       target = [maintain - 100, maintain + 100];
       targetLabel = "to stay where you are";
+      if (goal === "lose") goalNote = "You're already in the healthy range, so we haven't set a calorie cut. Strength days and daily walks will help you feel firmer and fitter.";
     }
     target = target.map((n) => round(n, 50));
     if (target[0] === target[1]) target[1] += 100;
@@ -173,7 +214,7 @@
     // Protein: ICMR-NIN 2020 RDA is 0.83 g/kg. We suggest a little more for women who strength-train.
     // Weight is capped at a BMI of 25 so numbers stay sensible.
     const refWeight = Math.min(b.weight, 25 * m * m);
-    const pk = level === "starting" && x.place !== "gym" ? [0.83, 1.0] : [1.0, 1.2];
+    const pk = level === "starting" && x.place !== "gym" && goal !== "strength" && goal !== "lose" ? [0.83, 1.0] : [1.0, 1.2];
     const protein = [round(refWeight * pk[0], 5), round(refWeight * pk[1], 5)];
     const waist = parseFloat(x.waist) || 0;
 
@@ -188,7 +229,7 @@
       high: { now: "Keep your current steps", next: "You move a lot. Strength work and rest matter more for you than more steps." }
     }[b.steps];
 
-    return { bmi, maintain: round(maintain, 50), target, targetLabel, protein, water, stepGoal, waist };
+    return { bmi, maintain: round(maintain, 50), target, targetLabel, protein, water, stepGoal, waist, goalNote };
   }
 
   function bmiWords(bmi) {
@@ -206,6 +247,10 @@
     const level = levelFor(b);
     const n = numbers(b, x, level);
 
+    // Heading
+    $("planTitle").textContent = b.name ? `${b.name}'s plan` : "Your plan";
+    $("goalKicker").textContent = b.goal ? `Goal: ${goalName(b.goal)}` : "Your plan";
+
     // Snapshot
     $("stats").innerHTML = [
       stat("BMI", n.bmi.toFixed(1), bmiWords(n.bmi)),
@@ -215,6 +260,7 @@
     ].join("");
     $("snapshotNote").textContent =
       `Step goal: ${n.stepGoal.now} a day. ${n.stepGoal.next} ` +
+      (n.goalNote ? n.goalNote + " " : "") +
       "We use the BMI ranges set for Asian Indians, which are lower than global ones (healthy is 18.5 to 22.9). BMI is only a rough guide: it doesn't see muscle, and how you feel, sleep and move matters just as much.";
     const wn = $("waistNote");
     if (n.waist >= 80) {
@@ -227,6 +273,7 @@
 
     // Weekly plan
     const plan = PLANS[level][x.place === "gym" ? "gym" : "home"].map((row) => row.slice());
+    applyGoal(plan, b.goal, x.place === "gym", level);
     const onFeet = b.activity === "feet" || b.activity === "heavy";
     plan.forEach((row) => {
       if (onFeet && row[2] === "desk") { row[2] = "standing"; row[1] = row[1].replace("office yoga to undo the sitting", "yoga for tired legs and back").replace("a short yoga stretch", "yoga for tired legs and back"); }
@@ -243,6 +290,9 @@
       : " Since you're on your feet a lot, good shoes, stretching and rest days count as training too.";
     const homeTip = b.activity === "mixed" ? " Housework and running errands count as movement, but they rarely build strength, so keep the strength days." : "";
     $("planIntro").textContent = intro + deskTip + homeTip;
+    const tip = GOAL_TIPS[b.goal];
+    $("goalTip").textContent = tip || "";
+    $("goalTip").hidden = !tip;
 
     $("week").innerHTML = plan.map((row, i) => {
       const v = row[2] ? VIDEOS[row[2]] : null;
@@ -272,6 +322,40 @@
     const cyc = cycleHtml(x.cycle);
     $("cycleCard").hidden = !cyc;
     $("cycle").innerHTML = cyc || "";
+  }
+
+  /* ---------- Goal tweaks ---------- */
+  const GOAL_TIPS = {
+    core: "Core days are the heart of your plan. On two other days, add a short finisher: 3 rounds of a 20 to 30 second plank and 10 slow dead bugs.",
+    fit: "To get fitter, the walks and cardio days matter most. Each week, go a little faster or a little longer, and keep the strength days.",
+    clean: "Your movement stays simple. Your food section below starts with eat-clean basics.",
+    lose: "Daily walks and strength days, plus a small change in what you eat, work best. Strength helps you keep muscle while you lose fat. Aim for no more than about half a kilo a week.",
+    strength: "Strength days are the heart of your plan. Add a few reps or a little more weight each week, and have some protein at every meal.",
+    ease: "Yoga and stretch days are the heart of your plan. Slow breathing at the end of each session helps you wind down."
+  };
+
+  // Swap one easier day for the goal's focus, as far as possible from days that already have it.
+  function applyGoal(plan, goal, gym, level) {
+    const swap = {
+      core: { from: ["walk", "hiit", "treadmill"], near: ["pilates"], row: ["Core", "Pilates for your core and posture. Breathe out as you brace.", "pilates"] },
+      strength: {
+        from: ["walk", "hiit", "treadmill"], near: ["beginner", "lowimpact", "weights", "dumbbells", "gymBasics"],
+        row: gym
+          ? (level === "starting" ? ["Weights", "Light weights, slow and controlled. Focus on form.", "weights"] : ["Dumbbells", "Full body dumbbell strength. Go lighter than you think.", "dumbbells"])
+          : ["Strength", "Full body strength. Slow the moves down and add a few reps each week.", level === "starting" ? "lowimpact" : "beginner"]
+      },
+      ease: { from: ["walk", "hiit", "treadmill"], near: ["cyp", "desk", "standing"], row: ["Yoga", "Slow, gentle yoga for stiffness and stress.", "cyp"] }
+    }[goal];
+    if (!swap) return;
+    const nearIdx = plan.map((r, i) => (swap.near.includes(r[2]) ? i : -1)).filter((i) => i >= 0);
+    let best = -1, bestDist = -1;
+    plan.forEach((r, i) => {
+      if (i === 6 || !swap.from.includes(r[2])) return;
+      const dist = nearIdx.length ? Math.min(...nearIdx.map((j) => Math.min(Math.abs(i - j), 7 - Math.abs(i - j)))) : 7;
+      if (dist >= bestDist) { best = i; bestDist = dist; }
+    });
+    // Only swap when it keeps a day between two sessions of the same kind.
+    if (best >= 0 && bestDist >= 2) plan[best] = swap.row.slice();
   }
 
   function stat(k, v, s) {
@@ -326,6 +410,7 @@
 
     return `
       <p class="sub">Showing ideas for your diet: <strong>${pattern}</strong>. ${x.diet === "veg" && x.dairy === "yes" ? "You can change this under “Want a more personal plan?”." : ""}</p>
+      ${b.goal === "clean" || b.goal === "lose" ? `<h3>Eating clean, simply</h3><ul class="clean">${EAT_CLEAN.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       <h3>Build your plate</h3>
       <div class="plate">
         <div class="half"><b>Half: vegetables</b>Sabzi, salad, greens, soups</div>
@@ -422,6 +507,7 @@
     fillForms();
     render();
     showSaved(saved.savedAt || Date.now());
+    $("welcome").hidden = true;
     $("step1").hidden = true;
     $("results").hidden = false;
   }
