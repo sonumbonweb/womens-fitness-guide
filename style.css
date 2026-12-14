@@ -152,12 +152,12 @@ label.check input { accent-color: var(--accent); width: 16px; height: 16px; marg
 .flag { font-size: 13.5px; color: #8f3d50; background: var(--accent-soft); border-radius: 14px; padding: 6px 14px; margin: 10px 0 0; }
 
 .strip { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 6px; width: 100%; text-align: left; }
-.strip a, .strip .cell {
+.strip > li > a, .strip .cell {
   display: grid; grid-template-columns: 38px 24px 1fr auto; align-items: center; gap: 12px; padding: 11px 16px;
   border-radius: 14px; text-decoration: none; color: var(--text); background: var(--panel); transition: transform .15s ease, box-shadow .15s ease;
 }
 .strip .cell { grid-template-columns: 38px 24px 1fr; }
-.strip a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.strip > li > a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .strip .day { font-size: 13px; color: var(--muted); font-weight: 500; }
 .strip svg { width: 22px; height: 22px; }
 .strip .line { font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -325,7 +325,7 @@ details.mini > :last-child { padding-bottom: 10px; }
 @media (max-width: 560px) {
   .goal-grid { grid-template-columns: 1fr 1fr; }
   .big { grid-template-columns: 1fr 1fr; row-gap: 18px; }
-  .strip a { grid-template-columns: 34px 20px 1fr auto; gap: 10px; padding: 10px 12px; }
+  .strip > li > a { grid-template-columns: 34px 20px 1fr auto; gap: 10px; padding: 10px 12px; }
   .strip .cell { grid-template-columns: 34px 20px 1fr; gap: 10px; padding: 10px 12px; }
   .strip .gw { display: none; }
   .strip .line { white-space: normal; }
