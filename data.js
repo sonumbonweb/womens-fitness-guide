@@ -81,86 +81,86 @@ const VIDEOS = {
   }
 };
 
-/* Goals shown in step 2. [key, title, short line] */
+/* Goals shown in step 2. [key, title, playful line] */
 const GOALS = [
-  ["core", "Increase core strength", "A stronger middle, better posture"],
-  ["fit", "Be more fit", "More stamina for everyday life"],
-  ["clean", "Eat clean", "Simpler, home-cooked food"],
-  ["lose", "Lose weight gently", "Slow, steady and sustainable"],
-  ["strength", "Build strength", "Stronger arms, legs and back"],
-  ["ease", "Ease stiffness and stress", "Move freely, feel calmer"]
+  ["core", "Core strength", "Posture, planks, power"],
+  ["fit", "Be fitter", "Stairs without the huffing"],
+  ["clean", "Eat clean", "Less maida, more dal"],
+  ["lose", "Lose weight gently", "No crash diets, promise"],
+  ["strength", "Build strength", "All the shopping bags, one trip"],
+  ["ease", "Ease stress and stiffness", "For desk necks and busy minds"]
 ];
 
 /* Eat-clean basics, in line with ICMR-NIN's 2024 Dietary Guidelines for Indians */
 const EAT_CLEAN = [
-  "Cook at home on most days and go easy on oil, ghee and salt.",
-  "Pick whole grains and millets (jowar, bajra, ragi) over maida and white bread.",
-  "Cut down on packaged foods high in fat, sugar and salt: chips, namkeen, biscuits, instant noodles. Read the label before you buy.",
-  "Drink water, chaas or nimbu pani instead of sugary drinks, packaged juices and colas.",
-  "Eat whole fruit rather than juice, and some vegetables at every meal.",
-  "Keep sweets and fried snacks for festivals and weekends, not every day."
+  "Cook at home most days. Easy on oil, ghee and salt.",
+  "Millets and whole grains over maida.",
+  "Fewer packets: chips, namkeen, biscuits, instant noodles. Read the label.",
+  "Water, chaas or nimbu pani over sugary drinks.",
+  "Whole fruit over juice, and a vegetable at every meal.",
+  "Sweets and fried snacks for festivals and weekends."
 ];
 
-/* Weekly plans. Each entry: [label, short description, video key or null] */
+/* Weekly plans. Each entry: [label, one-line description, video key or null] */
 const PLANS = {
   starting: {
     home: [
-      ["Full body", "Gentle full body session. Pause whenever you need to.", "beginner"],
-      ["Walk", "Indoor walk, or a 15 to 20 minute walk outside.", "walk"],
-      ["Core", "Low-impact pilates for your core and posture.", "pilates"],
-      ["Walk + stretch", "A short walk, then office yoga to undo the sitting.", "desk"],
-      ["Full body", "Low-impact full body. Try a few more reps than Monday.", "lowimpact"],
-      ["Walk", "A longer walk at an easy, chatty pace.", "walk"],
-      ["Rest", "Rest, or the gentle Common Yoga Protocol if you feel like moving.", "cyp"]
+      ["Full body", "Gentle. Pause whenever you like.", "beginner"],
+      ["Walk", "15 to 20 minutes, inside or out.", "walk"],
+      ["Core", "Low-impact pilates for posture.", "pilates"],
+      ["Walk + stretch", "Short walk, then undo the sitting.", "desk"],
+      ["Full body", "Same moves, a few more reps.", "lowimpact"],
+      ["Walk", "Longer, chatty pace.", "walk"],
+      ["Rest", "Or gentle yoga if you feel like it.", "cyp"]
     ],
     gym: [
-      ["Gym basics", "Learn the main machines with a simple full body routine.", "gymBasics"],
-      ["Walk", "Indoor walk, or 15 to 20 minutes outside.", "walk"],
-      ["Treadmill", "Easy treadmill walk. Keep the pace comfortable.", "treadmill"],
-      ["Core + stretch", "Low-impact pilates, then a short stretch.", "pilates"],
-      ["Weights", "Start lifting light weights with good form.", "weights"],
-      ["Walk", "A longer walk at an easy pace.", "walk"],
-      ["Rest", "Rest, or the gentle Common Yoga Protocol if you feel like moving.", "cyp"]
+      ["Gym basics", "Meet the machines.", "gymBasics"],
+      ["Walk", "15 to 20 minutes, inside or out.", "walk"],
+      ["Treadmill", "Easy pace. Chat-able.", "treadmill"],
+      ["Core + stretch", "Pilates, then a stretch.", "pilates"],
+      ["Weights", "Light weights, good form.", "weights"],
+      ["Walk", "Longer, easy pace.", "walk"],
+      ["Rest", "Or gentle yoga if you feel like it.", "cyp"]
     ]
   },
   building: {
     home: [
-      ["Full body", "Low-impact strength for the whole body.", "lowimpact"],
-      ["Walk", "Two rounds of the 1 mile walk, or 30 minutes outside.", "walk"],
+      ["Full body", "Low-impact strength.", "lowimpact"],
+      ["Walk", "30 minutes.", "walk"],
       ["Core", "Pilates cardio and abs.", "pilates"],
-      ["Full body", "Beginner full body. Slow the moves down to make them harder.", "beginner"],
-      ["Walk + stretch", "A brisk walk, then a short yoga stretch.", "desk"],
-      ["Cardio", "HIIT if you feel ready, otherwise repeat Monday.", "hiit"],
-      ["Rest", "Rest day. A relaxed walk is fine.", null]
+      ["Full body", "Go slow. Slow is harder.", "beginner"],
+      ["Walk + stretch", "Brisk walk, short stretch.", "desk"],
+      ["Cardio", "HIIT if you're up for it.", "hiit"],
+      ["Rest", "A lazy walk counts.", null]
     ],
     gym: [
-      ["Weights", "Full body weights. Pick a load you can lift 10 to 12 times.", "weights"],
-      ["Treadmill", "Treadmill walk with some brisk minutes.", "treadmill"],
+      ["Weights", "10 to 12 reps a set.", "weights"],
+      ["Treadmill", "Throw in some brisk minutes.", "treadmill"],
       ["Core", "Pilates cardio and abs.", "pilates"],
-      ["Dumbbells", "Full body dumbbell session. Go lighter than you think.", "dumbbells"],
-      ["Walk + stretch", "A brisk walk, then a short yoga stretch.", "desk"],
-      ["Full body", "Low-impact full body at home or in the gym.", "lowimpact"],
-      ["Rest", "Rest day. A relaxed walk is fine.", null]
+      ["Dumbbells", "Lighter than you think.", "dumbbells"],
+      ["Walk + stretch", "Brisk walk, short stretch.", "desk"],
+      ["Full body", "Low-impact, home or gym.", "lowimpact"],
+      ["Rest", "A lazy walk counts.", null]
     ]
   },
   active: {
     home: [
-      ["Cardio", "Full body HIIT, no equipment.", "hiit"],
+      ["Cardio", "Full body HIIT.", "hiit"],
       ["Core", "Pilates cardio and abs.", "pilates"],
-      ["Full body", "Low-impact strength to give your joints a break.", "lowimpact"],
-      ["Recovery", "Yoga to loosen your legs, hips and back.", "standing"],
-      ["Cardio", "HIIT again, or a fast walk if you're tired.", "hiit"],
-      ["Walk", "A long walk outside, or two rounds of the indoor walk.", "walk"],
-      ["Rest", "Full rest. Your body gets stronger on rest days.", null]
+      ["Full body", "Low-impact. Joints say thanks.", "lowimpact"],
+      ["Recovery", "Yoga for legs, hips and back.", "standing"],
+      ["Cardio", "HIIT, or a fast walk if tired.", "hiit"],
+      ["Walk", "Long one, outside if you can.", "walk"],
+      ["Rest", "Muscles grow on rest days.", null]
     ],
     gym: [
-      ["Dumbbells", "Full body dumbbell strength.", "dumbbells"],
-      ["Treadmill", "Treadmill session with brisk or incline intervals.", "treadmill"],
+      ["Dumbbells", "Full body strength.", "dumbbells"],
+      ["Treadmill", "Brisk or incline intervals.", "treadmill"],
       ["Core", "Pilates cardio and abs.", "pilates"],
-      ["Recovery", "Yoga to loosen your legs, hips and back.", "standing"],
-      ["Weights", "Full body weights. Add a little load when it feels easy.", "weights"],
-      ["Cardio", "Home HIIT or a long walk.", "hiit"],
-      ["Rest", "Full rest. Your body gets stronger on rest days.", null]
+      ["Recovery", "Yoga for legs, hips and back.", "standing"],
+      ["Weights", "Add load when it feels easy.", "weights"],
+      ["Cardio", "HIIT or a long walk.", "hiit"],
+      ["Rest", "Muscles grow on rest days.", null]
     ]
   }
 };
@@ -242,8 +242,8 @@ const SWAPS = [
 ];
 
 const FASTING = [
-  "On fasting days, pick a walk or gentle yoga over HIIT or heavy weights.",
-  "If your fast allows food, build it around protein: curd or paneer if you have dairy, peanuts, rajgira or kuttu roti, plus fruit. Keep sabudana and fried snacks small.",
-  "On a nirjala (no-water) fast, skip the workout and drink plenty of water once you break it.",
-  "At festivals, enjoy the food. There's no need to skip meals before or after to make up for it."
+  "Fasting day: walk or gentle yoga, not HIIT or heavy weights.",
+  "If you eat: curd or paneer, peanuts, rajgira or kuttu roti, fruit. Go easy on sabudana and fried bits.",
+  "Nirjala fast: skip the workout, and drink plenty once you break it.",
+  "Festivals: enjoy the food. No skipping meals to make up for it."
 ];
