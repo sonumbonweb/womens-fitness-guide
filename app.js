@@ -82,8 +82,6 @@
     `<button type="button" class="sw" data-i="${i}" style="--c:${s[1]}" aria-label="${s[0]}" aria-pressed="false"></button>`).join("");
   $("shadesHero").innerHTML = swatches;
   $("shadesPose").innerHTML = swatches;
-  const HINT = "movewell.shadeHint";
-  try { $("shadeHint").hidden = localStorage.getItem(HINT) === "seen"; } catch (e) { $("shadeHint").hidden = false; }
 
   let othersLoaded = false;
   function loadOtherShades() {
@@ -124,8 +122,6 @@
     const art = g.previousElementSibling;
     art.setAttribute("aria-expanded", "false");
     art.focus({ preventScroll: true });
-    $("shadeHint").hidden = true;
-    try { localStorage.setItem(HINT, "seen"); } catch (err) { /* storage blocked */ }
   }));
   applyShade(typeof window.MW_SHADE === "number" ? window.MW_SHADE : DEFAULT_SHADE);
 
@@ -208,7 +204,7 @@
   $("delYes").addEventListener("click", () => {
     forgetProfile();
     ticks = [];
-    try { localStorage.removeItem(SKEY); localStorage.removeItem("movewell.shadeHint"); } catch (e) { /* storage blocked */ }
+    try { localStorage.removeItem(SKEY); } catch (e) { /* storage blocked */ }
     $("delAsk").hidden = true;
     renderStreak();
   });

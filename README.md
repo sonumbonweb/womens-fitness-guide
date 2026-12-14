@@ -11,7 +11,7 @@ A simple, free fitness and food guide for women, kept as bare as a search page. 
 
 ## Her shade
 
-The illustration of a woman lacing her sneaker (made in Figma) comes in 8 skin shades, from very light to deep (`img/hero-shade-1.webp` to `hero-shade-8.webp`). Only her chosen shade loads at first; the rest load when she opens the picker. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. A small one-time hint points this out. The choice is saved with her plan.
+The illustration of a woman lacing her sneaker (made in Figma) comes in 8 skin shades, from very light to deep (`img/hero-shade-1.webp` to `hero-shade-8.webp`). Only her chosen shade loads at first; the rest load when she opens the picker. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. There is no label for it: it is a small surprise for whoever taps her. The choice is saved with her plan.
 
 ## Streak
 
