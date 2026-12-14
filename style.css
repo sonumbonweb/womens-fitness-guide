@@ -260,26 +260,24 @@ details.mini > :last-child { padding-bottom: 10px; }
 .her:hover { transform: translateY(-2px); }
 .her:focus-visible { outline: 2px solid var(--slate); outline-offset: 4px; }
 .her img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Soft fade into the page on every edge and corner: two gradients, intersected.
-   Only the outer --fade of each side fades, so her figure in the middle stays solid. */
+/* Soft fade into the page on every edge and corner: two eased gradients, intersected.
+   The fade is wide and eased (no hard start), so no line or box shows; her figure in the middle stays solid. */
 .her img {
-  --fade: 15%;
-  -webkit-mask-image: linear-gradient(to right, transparent, rgba(0,0,0,.35) calc(var(--fade) * .35), rgba(0,0,0,.8) calc(var(--fade) * .7), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0,0,0,.8) calc(100% - var(--fade) * .7), rgba(0,0,0,.35) calc(100% - var(--fade) * .35), transparent),
-                      linear-gradient(to bottom, transparent, rgba(0,0,0,.35) calc(var(--fade) * .35), rgba(0,0,0,.8) calc(var(--fade) * .7), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0,0,0,.8) calc(100% - var(--fade) * .7), rgba(0,0,0,.35) calc(100% - var(--fade) * .35), transparent);
+  --fade-x: 20%; --fade-y: 22%;
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) calc(var(--fade-x) * 0.125), rgba(0,0,0,0.2) calc(var(--fade-x) * 0.250), rgba(0,0,0,0.35) calc(var(--fade-x) * 0.375), rgba(0,0,0,0.5) calc(var(--fade-x) * 0.500), rgba(0,0,0,0.65) calc(var(--fade-x) * 0.625), rgba(0,0,0,0.8) calc(var(--fade-x) * 0.750), rgba(0,0,0,0.92) calc(var(--fade-x) * 0.875), rgba(0,0,0,1) var(--fade-x), rgba(0,0,0,1) calc(100% - var(--fade-x)), rgba(0,0,0,0.92) calc(100% - var(--fade-x) * 0.875), rgba(0,0,0,0.8) calc(100% - var(--fade-x) * 0.750), rgba(0,0,0,0.65) calc(100% - var(--fade-x) * 0.625), rgba(0,0,0,0.5) calc(100% - var(--fade-x) * 0.500), rgba(0,0,0,0.35) calc(100% - var(--fade-x) * 0.375), rgba(0,0,0,0.2) calc(100% - var(--fade-x) * 0.250), rgba(0,0,0,0.08) calc(100% - var(--fade-x) * 0.125), rgba(0,0,0,0) 100%),
+    linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) calc(var(--fade-y) * 0.125), rgba(0,0,0,0.2) calc(var(--fade-y) * 0.250), rgba(0,0,0,0.35) calc(var(--fade-y) * 0.375), rgba(0,0,0,0.5) calc(var(--fade-y) * 0.500), rgba(0,0,0,0.65) calc(var(--fade-y) * 0.625), rgba(0,0,0,0.8) calc(var(--fade-y) * 0.750), rgba(0,0,0,0.92) calc(var(--fade-y) * 0.875), rgba(0,0,0,1) var(--fade-y), rgba(0,0,0,1) calc(100% - var(--fade-y)), rgba(0,0,0,0.92) calc(100% - var(--fade-y) * 0.875), rgba(0,0,0,0.8) calc(100% - var(--fade-y) * 0.750), rgba(0,0,0,0.65) calc(100% - var(--fade-y) * 0.625), rgba(0,0,0,0.5) calc(100% - var(--fade-y) * 0.500), rgba(0,0,0,0.35) calc(100% - var(--fade-y) * 0.375), rgba(0,0,0,0.2) calc(100% - var(--fade-y) * 0.250), rgba(0,0,0,0.08) calc(100% - var(--fade-y) * 0.125), rgba(0,0,0,0) 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, rgba(0,0,0,.35) calc(var(--fade) * .35), rgba(0,0,0,.8) calc(var(--fade) * .7), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0,0,0,.8) calc(100% - var(--fade) * .7), rgba(0,0,0,.35) calc(100% - var(--fade) * .35), transparent),
-              linear-gradient(to bottom, transparent, rgba(0,0,0,.35) calc(var(--fade) * .35), rgba(0,0,0,.8) calc(var(--fade) * .7), #000 var(--fade), #000 calc(100% - var(--fade)), rgba(0,0,0,.8) calc(100% - var(--fade) * .7), rgba(0,0,0,.35) calc(100% - var(--fade) * .35), transparent);
+  mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) calc(var(--fade-x) * 0.125), rgba(0,0,0,0.2) calc(var(--fade-x) * 0.250), rgba(0,0,0,0.35) calc(var(--fade-x) * 0.375), rgba(0,0,0,0.5) calc(var(--fade-x) * 0.500), rgba(0,0,0,0.65) calc(var(--fade-x) * 0.625), rgba(0,0,0,0.8) calc(var(--fade-x) * 0.750), rgba(0,0,0,0.92) calc(var(--fade-x) * 0.875), rgba(0,0,0,1) var(--fade-x), rgba(0,0,0,1) calc(100% - var(--fade-x)), rgba(0,0,0,0.92) calc(100% - var(--fade-x) * 0.875), rgba(0,0,0,0.8) calc(100% - var(--fade-x) * 0.750), rgba(0,0,0,0.65) calc(100% - var(--fade-x) * 0.625), rgba(0,0,0,0.5) calc(100% - var(--fade-x) * 0.500), rgba(0,0,0,0.35) calc(100% - var(--fade-x) * 0.375), rgba(0,0,0,0.2) calc(100% - var(--fade-x) * 0.250), rgba(0,0,0,0.08) calc(100% - var(--fade-x) * 0.125), rgba(0,0,0,0) 100%),
+    linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) calc(var(--fade-y) * 0.125), rgba(0,0,0,0.2) calc(var(--fade-y) * 0.250), rgba(0,0,0,0.35) calc(var(--fade-y) * 0.375), rgba(0,0,0,0.5) calc(var(--fade-y) * 0.500), rgba(0,0,0,0.65) calc(var(--fade-y) * 0.625), rgba(0,0,0,0.8) calc(var(--fade-y) * 0.750), rgba(0,0,0,0.92) calc(var(--fade-y) * 0.875), rgba(0,0,0,1) var(--fade-y), rgba(0,0,0,1) calc(100% - var(--fade-y)), rgba(0,0,0,0.92) calc(100% - var(--fade-y) * 0.875), rgba(0,0,0,0.8) calc(100% - var(--fade-y) * 0.750), rgba(0,0,0,0.65) calc(100% - var(--fade-y) * 0.625), rgba(0,0,0,0.5) calc(100% - var(--fade-y) * 0.500), rgba(0,0,0,0.35) calc(100% - var(--fade-y) * 0.375), rgba(0,0,0,0.2) calc(100% - var(--fade-y) * 0.250), rgba(0,0,0,0.08) calc(100% - var(--fade-y) * 0.125), rgba(0,0,0,0) 100%);
   mask-composite: intersect;
 }
-.pose img { --fade: 14%; }
-.hero { width: min(270px, 70vw); aspect-ratio: 3 / 4; }
+.hero { width: min(240px, 64vw); aspect-ratio: 2 / 3; }
 .hero img { object-position: 50% 0%; }
-.pose { width: 112px; aspect-ratio: 4 / 5; border-radius: 0; }
+.pose { width: 112px; aspect-ratio: 2 / 3; border-radius: 0; }
 .pose img { object-position: 50% 0%; }
-/* The calm and active pictures sit on a plain cream background with her close to the top,
-   so show the whole picture and use a narrower fade. */
-.pose[data-set="calm"], .pose[data-set="active"] { aspect-ratio: 2 / 3; }
-.pose[data-set="calm"] img, .pose[data-set="active"] img { --fade: 9%; }
+/* In the calm and active pictures her head sits near the top, on a pale cream that blends easily,
+   so their top and bottom fade is narrower. */
+.pose[data-set="calm"] img, .pose[data-set="active"] img { --fade-y: 11%; }
 .shades { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); }
 .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--c); cursor: pointer; padding: 0;
   box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }

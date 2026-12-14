@@ -13,7 +13,7 @@ A simple, free fitness and food guide for women, kept as bare as a search page. 
 
 The illustration of a woman lacing her sneaker (made in Figma) comes in 8 skin shades, from very light to deep (`img/hero-shade-1.webp` to `hero-shade-8.webp`). Only her chosen shade loads at first; the rest load when she opens the picker. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. There is no label for it: it is a small surprise for whoever taps her. The choice is saved with her plan.
 
-On the plan page the picture follows how active she said she is: `calm-shade-n.webp` for a mostly sitting day, the main picture for a bit of both, and `active-shade-n.webp` for a day on her feet or physical work. These two sets are framed whole, with a narrower fade. If a picture fails to load, the main picture stands in.
+On the plan page the picture follows how active she said she is: `calm-shade-n.webp` for a mostly sitting day, the main picture for a bit of both, and `active-shade-n.webp` for a day on her feet or physical work. Every picture is shown whole and fades softly into the page on all sides (a CSS mask in `style.css`). If a picture fails to load, the main picture stands in.
 
 ## Protein
 
