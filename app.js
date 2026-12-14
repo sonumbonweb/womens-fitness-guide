@@ -74,8 +74,8 @@
   /* ---------- Her picture and shade ---------- */
   // Skin shades of the illustration, very light to deep: [name, swatch colour]. Image n is img/hero-shade-n.webp.
   const SHADES = [
-    ["Very light", "#efceb8"], ["Light", "#e5ba9b"], ["Light wheat", "#d7a47f"], ["Wheat", "#c6906c"],
-    ["Tan", "#b27956"], ["Brown", "#976142"], ["Deep brown", "#74482f"], ["Deep", "#553423"]
+    ["Very light", "#f0d0b8"], ["Light", "#e7bb9b"], ["Light wheat", "#d8a681"], ["Wheat", "#c8916d"],
+    ["Tan", "#b47a57"], ["Brown", "#976142"], ["Deep brown", "#75492f"], ["Deep", "#573424"]
   ];
   const shadeSrc = (i) => `img/hero-shade-${i + 1}.webp`;
   const swatches = SHADES.map((s, i) =>
