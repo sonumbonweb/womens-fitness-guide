@@ -1,4 +1,4 @@
-# MoveWell
+# WomanUp
 
 A simple, free fitness and food guide for women, kept as bare as a search page. The landing page has an illustration and one small form: name, age, height and weight. Then one question per screen, answered with a tap: her goal (core strength, fitness, eating clean, gentle weight loss, strength, or easing stress and stiffness), her usual day, and her daily steps. Her plan shows four big numbers, a daily streak tracker, a 7-day strip that links each day to its video, and a plate. Everything else sits behind "Personalise" and "More":
 

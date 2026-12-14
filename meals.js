@@ -1,4 +1,4 @@
-/* MoveWell meal plan: 7 days of Indian home food, five meals a day,
+/* WomanUp meal plan: 7 days of Indian home food, five meals a day,
    scaled to her calorie target and checked against her protein figure.
    Calories and protein per portion are our own rough estimates for home cooking
    (built around the ICMR-NIN food-group day), not lab values. */

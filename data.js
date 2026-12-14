@@ -1,4 +1,4 @@
-/* Content for MoveWell. Every video below was checked as available on YouTube (via YouTube's oEmbed) on 14 Dec 2026. */
+/* Content for WomanUp. Every video below was checked as available on YouTube (via YouTube's oEmbed) on 14 Dec 2026. */
 
 const VIDEOS = {
   beginner: {
