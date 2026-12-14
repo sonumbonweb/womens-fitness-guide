@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoveWell · A simple fitness and food guide for women</title>
+  <meta name="description" content="Answer five quick questions and get a simple home or gym workout plan with follow-along YouTube videos, plus general food guidance for your diet." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">MoveWell<span class="dot">.</span></a>
+      <span class="tag">Simple movement and food guidance for women</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- STEP 1 -->
+    <section id="step1" class="card intro">
+      <h1>Find a plan that fits your day</h1>
+      <p class="lead">Five quick questions. You'll get a weekly workout plan with easy follow-along videos and general food guidance. Nothing is stored or sent anywhere.</p>
+
+      <form id="basics" novalidate>
+        <div class="grid">
+          <label>Age
+            <input type="number" id="age" min="18" max="90" inputmode="numeric" placeholder="e.g. 29" required />
+          </label>
+          <label>Height (cm)
+            <input type="number" id="height" min="120" max="210" inputmode="decimal" placeholder="e.g. 160" required />
+            <small class="hint">5 ft = 152 cm · 5 ft 4 in = 163 cm</small>
+          </label>
+          <label>Weight (kg)
+            <input type="number" id="weight" min="30" max="200" inputmode="decimal" placeholder="e.g. 58" required />
+          </label>
+        </div>
+
+        <label>What does a usual day look like?
+          <select id="activity" required>
+            <option value="">Choose one</option>
+            <option value="desk">Mostly sitting (desk job, studying, 7+ hours seated)</option>
+            <option value="mixed">A mix of sitting and moving (teacher, home-maker, hybrid work)</option>
+            <option value="feet">On my feet most of the day (retail, nursing, salon)</option>
+            <option value="heavy">Physically demanding (lifting, field work, lots of walking)</option>
+          </select>
+        </label>
+
+        <label>Roughly how many steps a day?
+          <select id="steps" required>
+            <option value="">Choose one</option>
+            <option value="low">Under 3,000 (I don't move much)</option>
+            <option value="some">3,000 to 6,000</option>
+            <option value="good">6,000 to 10,000</option>
+            <option value="high">More than 10,000</option>
+          </select>
+          <small class="hint">Not sure? Most desk days land under 5,000.</small>
+        </label>
+
+        <p id="formError" class="error" role="alert" hidden></p>
+        <button type="submit" class="btn primary">Show my plan</button>
+      </form>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" hidden>
+      <div class="card snapshot">
+        <div class="snapshot-head">
+          <h2>Your snapshot</h2>
+          <button class="btn ghost small" id="editBasics" type="button">Edit answers</button>
+        </div>
+        <div class="stats" id="stats"></div>
+        <p class="note" id="snapshotNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>Your week of movement</h2>
+        <p class="sub" id="planIntro"></p>
+        <ol class="week" id="week"></ol>
+      </div>
+
+      <div class="card">
+        <h2>Follow-along videos</h2>
+        <p class="sub" id="videoIntro"></p>
+        <div class="videos" id="videos"></div>
+      </div>
+
+      <div class="card">
+        <h2>Everyday food guidance</h2>
+        <div id="diet"></div>
+      </div>
+
+      <div class="card" id="cycleCard" hidden>
+        <h2>Your cycle and your training</h2>
+        <div id="cycle"></div>
+      </div>
+
+      <!-- STEP 2: optional personalisation -->
+      <details class="card more" id="moreBox">
+        <summary>
+          <span>
+            <strong>Want a more personal plan?</strong>
+            <span class="muted">Optional: tell us about gym access, how you eat and your cycle.</span>
+          </span>
+          <span class="chev" aria-hidden="true">+</span>
+        </summary>
+        <form id="extras">
+          <fieldset>
+            <legend>Where can you work out?</legend>
+            <label class="pill"><input type="radio" name="place" value="home" checked /> Home only</label>
+            <label class="pill"><input type="radio" name="place" value="gym" /> I can use a basic gym (dumbbells, weights, treadmill)</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>How do you eat?</legend>
+            <label class="pill"><input type="radio" name="diet" value="veg" checked /> Vegetarian</label>
+            <label class="pill"><input type="radio" name="diet" value="vegan" /> Vegan</label>
+            <label class="pill"><input type="radio" name="diet" value="nonveg" /> Non-vegetarian</label>
+          </fieldset>
+
+          <fieldset id="nonvegBox" hidden>
+            <legend>Which non-veg foods do you eat?</legend>
+            <label class="pill"><input type="radio" name="nonveg" value="both" checked /> Chicken and eggs</label>
+            <label class="pill"><input type="radio" name="nonveg" value="chicken" /> Chicken only</label>
+            <label class="pill"><input type="radio" name="nonveg" value="eggs" /> Eggs only</label>
+          </fieldset>
+
+          <fieldset id="dairyBox">
+            <legend>Do you have dairy (milk, curd, paneer)?</legend>
+            <label class="pill"><input type="radio" name="dairy" value="yes" checked /> Yes</label>
+            <label class="pill"><input type="radio" name="dairy" value="no" /> No, I avoid it</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Is your period usually regular?</legend>
+            <label class="pill"><input type="radio" name="cycle" value="skip" checked /> Prefer not to say</label>
+            <label class="pill"><input type="radio" name="cycle" value="regular" /> Yes, mostly regular</label>
+            <label class="pill"><input type="radio" name="cycle" value="irregular" /> No, it's irregular</label>
+            <label class="pill"><input type="radio" name="cycle" value="none" /> I don't get periods now</label>
+          </fieldset>
+
+          <button type="submit" class="btn primary">Update my plan</button>
+        </form>
+      </details>
+
+      <div class="actions">
+        <button class="btn ghost" type="button" onclick="window.print()">Print or save as PDF</button>
+        <button class="btn ghost" type="button" id="startOver">Start over</button>
+      </div>
+    </section>
+
+    <aside class="disclaimer">
+      <strong>Please read:</strong> this is general wellness guidance, not medical advice. Numbers are estimates. If you are pregnant, recovering from an injury or surgery, have a health condition, or feel pain, dizziness or breathlessness while exercising, please check with a doctor first. Videos belong to their creators on YouTube.
+    </aside>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>MoveWell · version 1 · made with care, no tracking, no sign-up</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  const state = {
+    basics: null,
+    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip" }
+  };
+
+  const round = (n, to) => Math.round(n / to) * to;
+  const fmt = (n) => n.toLocaleString("en-IN");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- Step 1 ---------- */
+  $("basics").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const age = parseFloat($("age").value);
+    const height = parseFloat($("height").value);
+    const weight = parseFloat($("weight").value);
+    const activity = $("activity").value;
+    const steps = $("steps").value;
+    const err = $("formError");
+
+    let msg = "";
+    if (!age || !height || !weight || !activity || !steps) msg = "Please answer all five questions.";
+    else if (age < 18) msg = "This guide is made for adults (18+). For teens, a doctor, coach or school PE teacher is the best person to help plan exercise and food.";
+    else if (age > 90) msg = "Please check the age you entered.";
+    else if (height < 120 || height > 210) msg = "Please enter your height in centimetres (for example 160).";
+    else if (weight < 30 || weight > 200) msg = "Please enter your weight in kilograms (for example 58).";
+
+    if (msg) { err.textContent = msg; err.hidden = false; return; }
+    err.hidden = true;
+
+    state.basics = { age, height, weight, activity, steps };
+    render();
+    $("step1").hidden = true;
+    $("results").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  $("editBasics").addEventListener("click", () => {
+    $("results").hidden = true;
+    $("step1").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  $("startOver").addEventListener("click", () => {
+    $("basics").reset();
+    $("extras").reset();
+    state.basics = null;
+    state.extras = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip" };
+    syncExtrasVisibility();
+    $("moreBox").open = false;
+    $("results").hidden = true;
+    $("step1").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------- Step 2 (optional) ---------- */
+  function readExtras() {
+    const val = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+    state.extras = {
+      place: val("place"),
+      diet: val("diet"),
+      nonveg: val("nonveg"),
+      dairy: val("diet") === "vegan" ? "no" : val("dairy"),
+      cycle: val("cycle")
+    };
+  }
+
+  function syncExtrasVisibility() {
+    const diet = (document.querySelector('input[name="diet"]:checked') || {}).value;
+    $("nonvegBox").hidden = diet !== "nonveg";
+    $("dairyBox").hidden = diet === "vegan";
+  }
+
+  $("extras").addEventListener("change", syncExtrasVisibility);
+  $("extras").addEventListener("submit", (e) => {
+    e.preventDefault();
+    readExtras();
+    render();
+    $("results").scrollIntoView({ behavior: "smooth" });
+  });
+
+  /* ---------- Calculations ---------- */
+  function levelFor(b) {
+    const a = { desk: 0, mixed: 1, feet: 2, heavy: 2 }[b.activity];
+    const s = { low: 0, some: 1, good: 2, high: 3 }[b.steps];
+    let level = a + s <= 1 ? "starting" : a + s <= 3 ? "building" : "active";
+    if (b.age >= 55 && level === "active") level = "building";
+    return level;
+  }
+
+  function numbers(b) {
+    const m = b.height / 100;
+    const bmi = b.weight / (m * m);
+    // Mifflin-St Jeor equation for women
+    const bmr = 10 * b.weight + 6.25 * b.height - 5 * b.age - 161;
+    let factor = { desk: 1.2, mixed: 1.35, feet: 1.45, heavy: 1.6 }[b.activity];
+    factor += { low: 0, some: 0.05, good: 0.1, high: 0.15 }[b.steps];
+    factor = Math.min(factor, 1.75);
+    const maintain = bmr * factor;
+
+    let target, targetLabel;
+    const floor = Math.max(1400, bmr * 1.1);
+    if (bmi < 18.5) {
+      target = [maintain + 150, maintain + 300];
+      targetLabel = "to gently gain";
+    } else if (bmi >= 25) {
+      target = [Math.max(floor, maintain - 400), Math.max(floor, maintain - 250)];
+      targetLabel = "for slow, steady fat loss";
+    } else {
+      target = [maintain - 100, maintain + 100];
+      targetLabel = "to stay where you are";
+    }
+    target = target.map((n) => round(n, 50));
+    if (target[0] === target[1]) target[1] += 100;
+
+    // Protein: 1.0–1.2 g per kg, using a weight capped at a BMI of 25 so numbers stay sensible
+    const refWeight = Math.min(b.weight, 25 * m * m);
+    const protein = [round(refWeight * 1.0, 5), round(refWeight * 1.2, 5)];
+
+    let water = b.weight * 0.033;
+    if (b.activity === "feet" || b.activity === "heavy") water += 0.4;
+    water = Math.min(Math.max(water, 1.8), 3.5);
+
+    const stepGoal = {
+      low: { now: "5,000", next: "Add about 1,000 steps every week or two until you reach 7,000 to 8,000." },
+      some: { now: "7,000", next: "Then build towards 8,000 to 10,000 at your own pace." },
+      good: { now: "8,000 to 10,000", next: "You're already moving well. Keep it up and focus on strength." },
+      high: { now: "Keep your current steps", next: "You move a lot. Strength work and rest matter more for you than more steps." }
+    }[b.steps];
+
+    return { bmi, maintain: round(maintain, 50), target, targetLabel, protein, water, stepGoal };
+  }
+
+  function bmiWords(bmi) {
+    if (bmi < 18.5) return "below the usual healthy range";
+    if (bmi < 23) return "in the healthy range";
+    if (bmi < 25) return "in the healthy range, near the upper end for South Asian women";
+    if (bmi < 30) return "above the usual healthy range";
+    return "well above the usual healthy range";
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    const b = state.basics;
+    if (!b) return;
+    const x = state.extras;
+    const n = numbers(b);
+    const level = levelFor(b);
+
+    // Snapshot
+    $("stats").innerHTML = [
+      stat("BMI", n.bmi.toFixed(1), bmiWords(n.bmi)),
+      stat("Daily energy", `${fmt(n.target[0])}–${fmt(n.target[1])}`, `kcal ${n.targetLabel}`),
+      stat("Protein", `${n.protein[0]}–${n.protein[1]} g`, "spread across meals"),
+      stat("Water", `${n.water.toFixed(1)} L`, "more on hot or sweaty days")
+    ].join("");
+    $("snapshotNote").textContent =
+      `Step goal: ${n.stepGoal.now} a day. ${n.stepGoal.next} ` +
+      "BMI is only a rough guide. It doesn't see muscle, and how you feel, sleep and move matters just as much.";
+
+    // Weekly plan
+    const plan = PLANS[level][x.place === "gym" ? "gym" : "home"].map((row) => row.slice());
+    const onFeet = b.activity === "feet" || b.activity === "heavy";
+    plan.forEach((row) => {
+      if (onFeet && row[2] === "desk") { row[2] = "standing"; row[1] = row[1].replace("office yoga to undo the sitting", "yoga for tired legs and back").replace("a short yoga stretch", "yoga for tired legs and back"); }
+      if (b.age >= 55 && row[2] === "hiit") { row[0] = "Full body"; row[2] = "lowimpact"; row[1] = "Low-impact full body. Easy on the knees."; }
+    });
+
+    const intro = {
+      starting: "You're starting gently: short sessions, lots of walking, and one rest day. Two weeks of showing up beats one perfect week.",
+      building: "You already move a fair bit, so this mixes strength, core work and walking. Rest whenever your body asks for it.",
+      active: "You're quite active, so this focuses on strength, harder cardio and proper recovery."
+    }[level];
+    const deskTip = b.activity === "desk" || b.activity === "mixed"
+      ? " Since you sit a lot, stand up and move for 2 to 3 minutes every 45 to 60 minutes, even on rest days."
+      : " Since you're on your feet a lot, good shoes, stretching and rest days count as training too.";
+    $("planIntro").textContent = intro + deskTip;
+
+    $("week").innerHTML = plan.map((row, i) => {
+      const v = row[2] ? VIDEOS[row[2]] : null;
+      const link = v ? ` <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Watch</a>` : "";
+      return `<li><span class="day">${DAYS[i]}</span><span><span class="what">${esc(row[0])}</span><br><span class="how">${esc(row[1])}${link}</span></span></li>`;
+    }).join("");
+
+    // Videos
+    const keys = [];
+    plan.forEach((row) => { if (row[2] && !keys.includes(row[2])) keys.push(row[2]); });
+    if ((b.activity === "desk" || b.activity === "mixed") && !keys.includes("desk")) keys.push("desk");
+    if (onFeet && !keys.includes("standing")) keys.push("standing");
+    if ((x.cycle === "regular" || x.cycle === "irregular") && !keys.includes("cramps")) keys.push("cramps");
+    if (x.place === "gym") ["gymBasics", "treadmill"].forEach((k) => { if (!keys.includes(k)) keys.push(k); });
+
+    $("videoIntro").textContent = x.place === "gym"
+      ? "Home videos need no equipment. Gym videos use dumbbells, weights or a treadmill. Each opens on YouTube."
+      : "All of these need no equipment, just a mat or a towel. Each opens on YouTube. Got gym access? Tell us below.";
+    $("videos").innerHTML = keys.map((k) => videoCard(VIDEOS[k])).join("");
+
+    // Diet
+    $("diet").innerHTML = dietHtml(x, n);
+
+    // Cycle
+    const cyc = cycleHtml(x.cycle);
+    $("cycleCard").hidden = !cyc;
+    $("cycle").innerHTML = cyc || "";
+  }
+
+  function stat(k, v, s) {
+    return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  }
+
+  function videoCard(v) {
+    const mins = v.mins ? ` · ${v.mins} min` : "";
+    const where = v.place === "gym" ? '<span class="badge gym">Gym</span>' : '<span class="badge home">Home</span>';
+    return `<a class="video" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
+      <div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" /><div class="play"><span>▶</span></div></div>
+      <div class="body">
+        <div class="title">${esc(v.title)}</div>
+        <div class="meta">${esc(v.channel)}${mins}</div>
+        ${where}<span class="badge lvl">${esc(v.level)}</span>
+      </div>
+    </a>`;
+  }
+
+  function dietHtml(x, n) {
+    const vegan = x.diet === "vegan";
+    const dairy = !vegan && x.dairy === "yes";
+    const eggs = x.diet === "nonveg" && (x.nonveg === "eggs" || x.nonveg === "both");
+    const chicken = x.diet === "nonveg" && (x.nonveg === "chicken" || x.nonveg === "both");
+
+    let pattern = vegan ? "vegan" : x.diet === "veg" ? "vegetarian" : chicken && eggs ? "chicken and eggs" : chicken ? "chicken (no eggs)" : "eggs (no chicken)";
+    pattern += vegan ? "" : dairy ? ", with dairy" : ", no dairy";
+
+    let proteins = [];
+    if (chicken) proteins = proteins.concat(PROTEIN.chicken);
+    if (eggs) proteins = proteins.concat(PROTEIN.eggs);
+    if (dairy) proteins = proteins.concat(PROTEIN.dairy);
+    else proteins = proteins.concat(PROTEIN.noDairySwap);
+    proteins = proteins.concat(PROTEIN.plant);
+
+    const base = dairy ? "dairy" : "noDairy";
+    const pick = {
+      breakfast: eggs ? "eggs" : base,
+      lunch: chicken ? "chicken" : eggs ? "eggs" : base,
+      snack: eggs && !chicken ? "eggs" : base,
+      dinner: chicken ? "chicken" : eggs ? "eggs" : base
+    };
+
+    const meals = ["breakfast", "lunch", "snack", "dinner"].map((m) =>
+      `<div class="meal"><b>${m}</b>${esc(MEALS[m][pick[m]])}</div>`).join("");
+
+    const notes = [];
+    if (vegan || !dairy) notes.push("Without dairy, get calcium from ragi, sesame (til), calcium-set tofu, fortified soy milk, rajma and green leafy vegetables.");
+    if (vegan) notes.push("On a vegan diet, vitamin B12 is hard to get from food. Ask your doctor about a B12 test or supplement. Add flax, chia or walnuts for omega-3.");
+    if (!chicken && !eggs) notes.push("Pair dal or chana with a grain (rice, roti) across the day for a complete protein, and add a protein at every meal.");
+    notes.push("For iron, eat dals, greens, dates and jaggery with something sour (lemon, amla, tomato). Keep tea and coffee an hour away from meals.");
+
+    return `
+      <p class="sub">Showing ideas for your diet: <strong>${pattern}</strong>. ${x.diet === "veg" && x.dairy === "yes" ? "You can change this under “Want a more personal plan?”." : ""}</p>
+      <h3>Build your plate</h3>
+      <div class="plate">
+        <div class="half"><b>Half: vegetables</b>Sabzi, salad, greens, soups</div>
+        <div class="qtr1"><b>Quarter: protein</b>About ${Math.round(n.protein[0] / 3)}–${Math.round(n.protein[1] / 3)} g at each main meal</div>
+        <div class="qtr2"><b>Quarter: grains</b>Roti, rice, millets, poha, oats</div>
+      </div>
+      <h3>Your best protein sources</h3>
+      <ul class="clean"><li>${proteins.map(esc).join("</li><li>")}</li></ul>
+      <h3>A sample day</h3>
+      <div class="meals">${meals}</div>
+      <div class="callout">${notes.map(esc).join("<br><br>")}</div>
+      <p class="note">Aim to eat close to ${fmt(n.target[0])}–${fmt(n.target[1])} kcal on most days. You don't need to count every calorie: regular meals, a palm-sized protein each time and fewer fried snacks and sugary drinks get you most of the way. Please don't go on crash diets or skip meals.</p>
+    `;
+  }
+
+  function cycleHtml(c) {
+    if (c === "regular") {
+      return `
+        <p class="sub">Your energy can shift through the month. It's fine to train with it.</p>
+        <ul class="clean">
+          <li><strong>During your period:</strong> walks, yoga and lighter sessions are great. Move if it helps, rest if it doesn't. The cramps yoga video above can ease discomfort.</li>
+          <li><strong>The week after:</strong> many women feel strongest now. A good time to push a little in strength or cardio.</li>
+          <li><strong>The week before:</strong> you may feel tired or bloated. Keep moving, but go easier and sleep well.</li>
+        </ul>
+        <div class="callout">Iron matters, especially if your periods are heavy. Include dals, greens, dates and, if you eat them, eggs or chicken. Very heavy or very painful periods are worth mentioning to a doctor.</div>`;
+    }
+    if (c === "irregular") {
+      return `
+        <p class="sub">Irregular cycles are common, and a doctor can help find out why.</p>
+        <div class="callout warm">Please see a gynaecologist if your cycles are often longer than 35 days, you miss periods for three months or more, or bleeding is very heavy or painful. Stress, sudden weight change, under-eating, over-training, thyroid issues or PCOS can all play a part, and only a doctor can tell which.</div>
+        <ul class="clean">
+          <li>Steady, moderate exercise helps most: strength two or three times a week, plus daily walking.</li>
+          <li>Avoid crash diets and very intense training while you sort it out. Under-eating can make cycles more irregular.</li>
+          <li>Eat regular meals with protein and fibre, and go easy on sugary foods and drinks.</li>
+          <li>Sleep and stress matter. The yoga videos above are a gentle way to wind down.</li>
+        </ul>`;
+    }
+    if (c === "none") {
+      return `
+        <p class="sub">Whether it's pregnancy, menopause, contraception or something else, movement still helps.</p>
+        <ul class="clean">
+          <li>Strength training keeps your bones and muscles strong, which matters more with age.</li>
+          <li>Get enough calcium and vitamin D. Ask your doctor whether you need a test or supplement.</li>
+          <li>If you're pregnant or recently gave birth, please check with your doctor before starting this plan.</li>
+        </ul>`;
+    }
+    return "";
+  }
+})();
