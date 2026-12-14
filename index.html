@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="img/icon.svg?v=2" />
   <link rel="icon" type="image/png" href="img/icon-192.png?v=2" sizes="192x192" />
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <script>
     /* Load only her chosen shade of the picture straight away. */
     (function () {
@@ -111,11 +111,14 @@
       <p class="flag" id="goalNote" hidden></p>
       <p class="flag" id="waistNote" hidden></p>
 
+      <ol class="strip" id="week"></ol>
+      <p class="hint-s">Tap a day for its workout, meals and tick.</p>
+
       <div class="folds">
         <section class="fold f-eat" id="foldEat">
           <h2 class="fold-h"><button type="button" class="fold-btn" id="eatBtn" aria-expanded="false" aria-controls="eatPanel">
             <span class="fold-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20h8"/><path d="M9.5 8c-.8-1 .8-2 0-3.5M14.5 8c-.8-1 .8-2 0-3.5"/></svg></span>
-            <span class="fold-t"><b>Eat</b><span class="fold-l" id="eatLine">Meals for every day, and a grocery list</span></span>
+            <span class="fold-t"><b>Eat</b><span class="fold-l" id="eatLine">Plate guide, grocery list and food tips</span></span>
             <span class="go" aria-hidden="true">+</span>
           </button></h2>
           <div class="fold-panel" id="eatPanel" role="region" aria-labelledby="eatBtn"><div class="fold-in"><div class="fold-body">
@@ -129,8 +132,6 @@
             </div>
             <p class="hint1">Fill every meal like this. Protein ideas for you:</p>
             <div class="chips" id="proteinChips"></div>
-            <ol class="strip days" id="eatWeek"></ol>
-            <p class="hint-s">Tap a day for its meals.</p>
             <details class="mini groceries" id="groceries">
               <summary>Grocery list for the week</summary>
               <div id="groceryList"></div>
@@ -144,18 +145,13 @@
         <section class="fold f-work" id="foldWorkout">
           <h2 class="fold-h"><button type="button" class="fold-btn" id="workBtn" aria-expanded="false" aria-controls="workPanel">
             <span class="fold-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7.5v9M17 7.5v9M4 10v4M20 10v4M7 12h10"/></svg></span>
-            <span class="fold-t"><b>Workout</b><span class="fold-l" id="workLine">Your week of moves</span></span>
+            <span class="fold-t"><b>Workout</b><span class="fold-l" id="workLine">All your videos</span></span>
             <span class="go" aria-hidden="true">+</span>
           </button></h2>
           <div class="fold-panel" id="workPanel" role="region" aria-labelledby="workBtn"><div class="fold-in"><div class="fold-body">
-            <ol class="strip days" id="week"></ol>
-            <p class="hint-s">Tap a day for its workout.</p>
-            <details class="mini" id="videoMore">
-              <summary>All videos</summary>
-              <p class="note" id="videoIntro"></p>
-              <div class="videos" id="videos"></div>
-              <p class="note" id="hindiYoga" hidden>Hindi: <a href="https://www.youtube.com/watch?v=zEKgKSidlz4" target="_blank" rel="noopener">Common Yoga Protocol</a></p>
-            </details>
+            <p class="note" id="videoIntro"></p>
+            <div class="videos" id="videos"></div>
+            <p class="note" id="hindiYoga" hidden>Hindi: <a href="https://www.youtube.com/watch?v=zEKgKSidlz4" target="_blank" rel="noopener">Common Yoga Protocol</a></p>
           </div></div></div>
         </section>
         <section class="fold f-track" id="foldTrack">
@@ -171,8 +167,7 @@
                 <span class="streak-best" id="streakBest" hidden></span>
               </div>
               <ol class="dots" id="streakDots" aria-label="Last 7 days"></ol>
-              <button class="btn tick" id="tickBtn" type="button" aria-pressed="false">Tick today</button>
-              <p class="hint-s" id="streakLine">Done today's row? Tick it. Rest days count too.</p>
+              <p class="hint-s" id="streakLine">Tick today in today's row. Rest days count too.</p>
             </div>
             <p class="tiny saved-line">
               <span id="savedBar" hidden><span id="savedText">Saved here</span></span>
@@ -291,8 +286,8 @@
     <p class="foot-src">Sources: <a href="https://www.nin.res.in/rdabook/brief_note.pdf" target="_blank" rel="noopener">ICMR-NIN 2020</a> · <a href="https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf" target="_blank" rel="noopener">ICMR-NIN 2024</a> · <a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener">WHO 2020</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">Mifflin-St Jeor</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/19582986/" target="_blank" rel="noopener">Asian Indian BMI</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/35247352/" target="_blank" rel="noopener">Steps study</a> · <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=1847435" target="_blank" rel="noopener">NFHS-5</a></p>
   </footer>
 
-  <script src="data.js?v=4"></script>
-  <script src="meals.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="meals.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
