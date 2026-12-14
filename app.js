@@ -232,11 +232,6 @@
     $("tickBtn").textContent = done ? "Ticked ✓ Tap to undo" : "Tick today";
     $("tickBtn").setAttribute("aria-pressed", String(done));
     $("tickBtn").classList.toggle("on", done);
-    document.querySelectorAll(".tick-day").forEach((t) => {
-      t.textContent = done ? "Ticked ✓" : "Tick today";
-      t.classList.toggle("on", done);
-      t.setAttribute("aria-pressed", String(done));
-    });
     let dots = "";
     for (let i = 6; i >= 0; i--) {
       const d = addDays(now, -i);
@@ -250,9 +245,12 @@
     else if (current > 0) line = "Tick today to keep it going.";
     else if (ticks.length) line = "A gap is fine. Tick today to start fresh.";
     $("streakLine").textContent = line;
-    // Highlight today's row in the week.
+    $("trackLine").textContent = done
+      ? (current > 1 ? `${current} day streak · ticked today` : "Ticked today")
+      : current > 0 ? `${current} day streak · tick today` : "Tick each day you show up";
+    // Highlight today's row in both week lists.
     const idx = (now.getDay() + 6) % 7;
-    document.querySelectorAll("#week li").forEach((li, i) => li.classList.toggle("today", i === idx));
+    document.querySelectorAll("#week > li, #eatWeek > li").forEach((li) => li.classList.toggle("today", +li.dataset.i === idx));
     $("delWrap").hidden = !($("savedBar").hidden === false || ticks.length);
   }
 
@@ -288,7 +286,8 @@
     walk: '<path d="M5 12h12M13 7l5 5-5 5"/>',
     stretch: '<path d="M3 14c3-5 6-5 9 0s6 5 9 0M3 19h18"/>',
     cardio: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    rest: '<path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/>'
+    rest: '<path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/>',
+    eat: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20h8"/>'
   };
   ICON.strengthDay = ICON.strength; ICON.coreDay = ICON.core;
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -570,23 +569,31 @@
       ? "Desk days: stand up and move for 2 to 3 minutes every hour. Yes, even on rest days."
       : "On your feet all day? Good shoes, stretching and rest days count as training.";
 
-    // Week: each day opens to show that day's workout and meals.
+    // Week: two day lists, workouts and meals. Each day opens on tap.
     const has = mealFlags(x);
     const mealWeek = buildMealWeek((n.target[0] + n.target[1]) / 2, n.protein, has);
     state.week = { plan, mealWeek };
     const todayIdx = (new Date().getDay() + 6) % 7;
     if (state.openDay === undefined) state.openDay = todayIdx;
+    if (state.openEat === undefined) state.openEat = todayIdx;
+    const dayRow = (i, cls, open, id, icon, line, body) => `<li class="${cls}${open ? " open" : ""}" data-i="${i}">
+        <button type="button" class="cell" data-i="${i}" aria-expanded="${open}" aria-controls="${id}"><span class="day">${DAYS[i]}</span>${icon}${line}<span class="go" aria-hidden="true">+</span></button>
+        <div class="dayview" id="${id}"${open ? "" : " hidden"}>${body}</div>
+      </li>`;
     $("week").innerHTML = plan.map((row, i) => {
       const kind = row[0] === "Rest" ? "rest" : row[0].startsWith("Walk") ? "walk" : (KIND[row[2]] || "walk");
       const v = row[2] ? VIDEOS[row[2]] : null;
       const mins = v && v.mins ? `${v.mins} min · ` : "";
-      const open = state.openDay === i;
       const line = `<span class="line"><b>${esc(row[0])}</b> <span>${mins}${esc(row[1])}</span></span>`;
-      return `<li class="k-${kind}${open ? " open" : ""}">
-        <button type="button" class="cell" data-i="${i}" aria-expanded="${open}" aria-controls="dv${i}"><span class="day">${DAYS[i]}</span>${svg(kind)}${line}<span class="go" aria-hidden="true">+</span></button>
-        <div class="dayview" id="dv${i}"${open ? "" : " hidden"}>${dayView(row, v, mealWeek[i], i === todayIdx)}</div>
-      </li>`;
+      return dayRow(i, `k-${kind}`, state.openDay === i, `dv${i}`, svg(kind), line, dayView(row, v));
     }).join("");
+    $("eatWeek").innerHTML = mealWeek.map((day, i) => {
+      const line = `<span class="line"><b>about ${fmt(Math.round(day.kcal / 10) * 10)} kcal</b> <span>${Math.round(day.p)} g protein</span></span>`;
+      return dayRow(i, "k-eat", state.openEat === i, `ev${i}`, svg("eat"), line, mealView(day));
+    }).join("");
+    const tRow = plan[todayIdx];
+    const tv = tRow[2] ? VIDEOS[tRow[2]] : null;
+    $("workLine").textContent = `Today: ${tRow[0]}${tv && tv.mins ? `, ${tv.mins} min` : ""}`;
     $("groceryList").innerHTML = groceryHtml(mealWeek, has.dairy);
 
     // Videos
@@ -658,16 +665,15 @@
     };
   }
 
-  function dayView(row, v, day, isToday) {
+  function dayView(row, v) {
     const mins = v && v.mins ? ` · ${v.mins} min` : "";
-    const move = `<div class="dv-move"><p><b>${esc(row[0])}</b>${mins}. ${esc(row[1])}</p>${v
+    return `<div class="dv-move"><p><b>${esc(row[0])}</b>${mins}. ${esc(row[1])}</p>${v
       ? `<a class="btn primary small" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Follow along ▶</a>`
       : ""}</div>`;
+  }
+  function mealView(day) {
     const meals = day.meals.map((m) => `<li><span class="mn">${m.name}</span><span class="mi">${esc(m.items.map(sayItem).join(", "))}</span><span class="mp">${Math.round(m.p)} g</span></li>`).join("");
-    const tick = isToday ? `<button type="button" class="btn tick small tick-day">Tick today</button>` : "";
-    return `${move}
-      <p class="dv-eat"><b>Eat</b> <span>about ${fmt(Math.round(day.kcal / 10) * 10)} kcal · ${Math.round(day.p)} g protein</span></p>
-      <ul class="dv-meals">${meals}</ul>${tick}`;
+    return `<ul class="dv-meals">${meals}</ul>`;
   }
 
   // Grocery list for the week, with ticks kept on this device for the current week.
@@ -693,20 +699,30 @@
     saveGot([...$("groceryList").querySelectorAll("input:checked")].map((c) => c.dataset.k));
   });
 
-  // One day open at a time.
-  $("week").addEventListener("click", (e) => {
-    if (e.target.closest(".tick-day")) { $("tickBtn").click(); return; }
-    const btn = e.target.closest("button.cell");
-    if (!btn) return;
-    const i = +btn.dataset.i;
-    state.openDay = state.openDay === i ? -1 : i;
-    document.querySelectorAll("#week > li").forEach((li, j) => {
-      const open = state.openDay === j;
-      li.classList.toggle("open", open);
-      li.querySelector("button.cell").setAttribute("aria-expanded", String(open));
-      li.querySelector(".dayview").hidden = !open;
+  // One day open at a time in each list.
+  function bindDays(listId, key) {
+    $(listId).addEventListener("click", (e) => {
+      const btn = e.target.closest("button.cell");
+      if (!btn) return;
+      const i = +btn.dataset.i;
+      state[key] = state[key] === i ? -1 : i;
+      $(listId).querySelectorAll(":scope > li").forEach((li, j) => {
+        const open = state[key] === j;
+        li.classList.toggle("open", open);
+        li.querySelector("button.cell").setAttribute("aria-expanded", String(open));
+        li.querySelector(".dayview").hidden = !open;
+      });
     });
-  });
+  }
+  bindDays("week", "openDay");
+  bindDays("eatWeek", "openEat");
+
+  // Eat, Workout and Track: each row unfolds on tap.
+  document.querySelectorAll(".fold-btn").forEach((btn) => btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    btn.closest(".fold").classList.toggle("open", open);
+  }));
 
   function stat(k, v, todo) {
     return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div><div class="do">${todo}</div></div>`;
