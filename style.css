@@ -250,17 +250,20 @@ details.mini > :last-child { padding-bottom: 10px; }
 .tiny .linkish { font-size: 13px; color: var(--muted); }
 .foot { text-align: center; font-size: 12px; color: var(--muted); padding: 16px 20px 22px; }
 
-/* ---------- Art and shades ---------- */
-svg.art { fill: initial; stroke: none; stroke-width: 1; display: block; width: 100%; height: auto; }
-.art .sk { fill: var(--skin); } .art .skd { fill: var(--skin-dark); }
-.art .ls { stroke: var(--skin); } .art .lsd { stroke: var(--skin-dark); }
-.art .sk, .art .skd, .art .ls, .art .lsd { transition: fill .3s ease, stroke .3s ease; }
+/* ---------- Her picture and shades ---------- */
 .art-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 6px; }
-.her { cursor: pointer; border-radius: 26px; transition: transform .2s ease; -webkit-tap-highlight-color: transparent; }
+.her {
+  display: block; padding: 0; border: 0; background: var(--slate-soft); cursor: pointer; overflow: hidden;
+  border-radius: 28px; box-shadow: 0 14px 30px rgba(38, 45, 79, .16); transition: transform .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
 .her:hover { transform: translateY(-2px); }
 .her:focus-visible { outline: 2px solid var(--slate); outline-offset: 4px; }
-.hero { width: min(300px, 80vw); filter: drop-shadow(0 14px 26px rgba(38, 45, 79, .14)); }
-.pose { width: 120px; filter: drop-shadow(0 10px 20px rgba(38, 45, 79, .12)); }
+.her img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero { width: min(270px, 70vw); aspect-ratio: 3 / 4; }
+.hero img { object-position: 50% 35%; }
+.pose { width: 112px; aspect-ratio: 4 / 5; border-radius: 22px; }
+.pose img { object-position: 50% 10%; }
 .shades { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); }
 .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--c); cursor: pointer; padding: 0;
   box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }

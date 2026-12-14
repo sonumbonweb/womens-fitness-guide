@@ -4,6 +4,8 @@
   const $ = (id) => document.getElementById(id);
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+  const DEFAULT_SHADE = 3; // shade 4 of 8
+
   const state = {
     basics: null,
     extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", skin: DEFAULT_SHADE }
@@ -69,9 +71,13 @@
     applyShade(x.skin);
   }
 
-  /* ---------- Art and her shade ---------- */
-  $("heroArt").innerHTML = ART.seated;
-  $("poseArt").innerHTML = ART.stretch;
+  /* ---------- Her picture and shade ---------- */
+  // Skin shades of the illustration, very light to deep: [name, swatch colour]. Image n is img/hero-shade-n.webp.
+  const SHADES = [
+    ["Very light", "#efceb8"], ["Light", "#e5ba9b"], ["Light wheat", "#d7a47f"], ["Wheat", "#c6906c"],
+    ["Tan", "#b27956"], ["Brown", "#976142"], ["Deep brown", "#74482f"], ["Deep", "#553423"]
+  ];
+  const shadeSrc = (i) => `img/hero-shade-${i + 1}.webp`;
   const swatches = SHADES.map((s, i) =>
     `<button type="button" class="sw" data-i="${i}" style="--c:${s[1]}" aria-label="${s[0]}" aria-pressed="false"></button>`).join("");
   $("shadesHero").innerHTML = swatches;
@@ -79,26 +85,32 @@
   const HINT = "movewell.shadeHint";
   try { $("shadeHint").hidden = localStorage.getItem(HINT) === "seen"; } catch (e) { $("shadeHint").hidden = false; }
 
+  let othersLoaded = false;
+  function loadOtherShades() {
+    if (othersLoaded) return;
+    othersLoaded = true;
+    SHADES.forEach((s, i) => { const im = new Image(); im.src = shadeSrc(i); });
+  }
+
   // Tapping her opens the shades next to her; picking one closes them.
   [["heroArt", "shadesHero"], ["poseArt", "shadesPose"]].forEach(([art, row]) => {
-    const toggle = () => {
+    $(art).addEventListener("click", () => {
       const open = $(row).hidden;
       $(row).hidden = !open;
       $(art).setAttribute("aria-expanded", String(open));
       if (open) {
+        loadOtherShades();
         const cur = $(row).querySelector('[aria-pressed="true"]');
         if (cur) cur.focus({ preventScroll: true });
       }
-    };
-    $(art).addEventListener("click", toggle);
-    $(art).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    });
   });
 
   function applyShade(i) {
     i = Number.isInteger(+i) && SHADES[+i] ? +i : DEFAULT_SHADE;
-    const root = document.documentElement.style;
-    root.setProperty("--skin", SHADES[i][1]);
-    root.setProperty("--skin-dark", SHADES[i][2]);
+    const src = shadeSrc(i);
+    if ($("heroImg").getAttribute("src") !== src) $("heroImg").setAttribute("src", src);
+    if ($("poseImg").getAttribute("src") !== src) $("poseImg").setAttribute("src", src);
     document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
     state.extras.skin = i;
   }
@@ -115,7 +127,7 @@
     $("shadeHint").hidden = true;
     try { localStorage.setItem(HINT, "seen"); } catch (err) { /* storage blocked */ }
   }));
-  applyShade(DEFAULT_SHADE);
+  applyShade(typeof window.MW_SHADE === "number" ? window.MW_SHADE : DEFAULT_SHADE);
 
   /* ---------- Streak: ticked days, saved on this device ---------- */
   const SKEY = "movewell.streak.v1";

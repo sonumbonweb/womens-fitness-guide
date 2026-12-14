@@ -9,6 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Volkhov:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    /* Load only her chosen shade of the picture straight away. */
+    (function () {
+      var n = 4;
+      try { var p = JSON.parse(localStorage.getItem("movewell.profile.v1") || "null"); var s = p && p.extras ? p.extras.skin : null; if (typeof s === "number" && s >= 0 && s <= 7) n = s + 1; } catch (e) {}
+      window.MW_SHADE = n - 1;
+      var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "img/hero-shade-" + n + ".webp";
+      document.head.appendChild(l);
+    })();
+  </script>
 </head>
 <body>
   <div class="topbar" id="bar" hidden><span></span></div>
@@ -19,7 +29,9 @@
       <h1 class="logo">MoveWell<span>.</span></h1>
       <p class="tagline-main">Your week of workouts and food, made for you in a minute.</p>
       <div class="art-wrap">
-        <div class="hero her" id="heroArt" role="button" tabindex="0" aria-label="Change her skin shade" aria-expanded="false" aria-controls="shadesHero"></div>
+        <button type="button" class="hero her" id="heroArt" aria-expanded="false" aria-controls="shadesHero">
+          <img id="heroImg" width="720" height="1079" alt="A woman kneeling on a pink yoga mat in a sunny gym, lacing her sneaker before a workout. Tap to change her skin shade." fetchpriority="high" />
+        </button>
         <div class="shades" id="shadesHero" role="group" aria-label="Pick your shade" hidden></div>
       </div>
       <p class="hint-s" id="shadeHint" hidden>Tap her to match your shade.</p>
@@ -82,7 +94,9 @@
     <!-- 3. The plan -->
     <section id="results" class="screen results" hidden>
       <div class="art-wrap">
-        <div class="pose her" id="poseArt" role="button" tabindex="0" aria-label="Change her skin shade" aria-expanded="false" aria-controls="shadesPose"></div>
+        <button type="button" class="pose her" id="poseArt" aria-expanded="false" aria-controls="shadesPose">
+          <img id="poseImg" width="720" height="1079" alt="A woman kneeling on a pink yoga mat in a sunny gym, lacing her sneaker before a workout. Tap to change her skin shade." loading="lazy" />
+        </button>
         <div class="shades" id="shadesPose" role="group" aria-label="Pick your shade" hidden></div>
       </div>
       <p class="kicker" id="goalKicker">Your plan</p>
@@ -232,7 +246,6 @@
 
   <footer class="foot">Free · no sign-up · not medical advice</footer>
 
-  <script src="art.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

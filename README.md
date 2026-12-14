@@ -11,7 +11,7 @@ A simple, free fitness and food guide for women, kept as bare as a search page. 
 
 ## Her shade
 
-The woman in the illustrations is drawn in one of 8 skin shades, from very light to deep. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. A small one-time hint points this out. The choice is saved with her plan.
+The illustration of a woman lacing her sneaker (made in Figma) comes in 8 skin shades, from very light to deep (`img/hero-shade-1.webp` to `hero-shade-8.webp`). Only her chosen shade loads at first; the rest load when she opens the picker. She taps the woman (on the landing page or the plan) to open the shades, and picking one recolours her and closes them. A small one-time hint points this out. The choice is saved with her plan.
 
 ## Streak
 
@@ -27,7 +27,7 @@ This is general wellness guidance, not medical advice.
 
 - `index.html` – the page
 - `style.css` – light theme in slate blue and blush; layout after the "Travel Website Landing Page" Figma community file (Volkhov and Poppins fonts)
-- `art.js` – original inline SVG illustrations and the skin shades
+- `img/` – the illustration, one picture per skin shade
 - `data.js` – videos, weekly plans and meal ideas (edit this to change content)
 - `app.js` – the logic
 
