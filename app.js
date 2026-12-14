@@ -6,7 +6,7 @@
 
   const state = {
     basics: null,
-    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "" }
+    extras: { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", skin: DEFAULT_SHADE }
   };
 
   const round = (n, to) => Math.round(n / to) * to;
@@ -15,7 +15,7 @@
 
   /* ---------- Saving on this device ---------- */
   const KEY = "movewell.profile.v1";
-  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "" };
+  const DEFAULT_EXTRAS = { place: "home", diet: "veg", nonveg: "both", dairy: "yes", cycle: "skip", waist: "", skin: DEFAULT_SHADE };
 
   function saveProfile() {
     if (!state.basics || !$("remember").checked) return;
@@ -38,12 +38,14 @@
   function forgetProfile() {
     try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked */ }
     $("savedBar").hidden = true;
+    $("delWrap").hidden = !ticks.length;
   }
 
   function showSaved(ts) {
     const when = new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     $("savedText").textContent = `Saved on this device, ${when}`;
     $("savedBar").hidden = false;
+    $("delWrap").hidden = false;
   }
 
   function fillForms() {
@@ -64,9 +66,119 @@
       if (el) el.checked = true;
     });
     syncExtrasVisibility();
+    applyShade(x.skin);
   }
 
-  $("forget").addEventListener("click", forgetProfile);
+  /* ---------- Art and her shade ---------- */
+  $("heroArt").innerHTML = ART.seated;
+  $("poseArt").innerHTML = ART.stretch;
+  $("dotFace").innerHTML = ART.face;
+  const swatches = SHADES.map((s, i) =>
+    `<button type="button" class="sw" data-i="${i}" style="--c:${s[1]}" aria-label="${s[0]}" aria-pressed="false"></button>`).join("");
+  $("shadesHero").innerHTML = swatches;
+  $("shadesDot").innerHTML = swatches;
+
+  function applyShade(i) {
+    i = Number.isInteger(+i) && SHADES[+i] ? +i : DEFAULT_SHADE;
+    const root = document.documentElement.style;
+    root.setProperty("--skin", SHADES[i][1]);
+    root.setProperty("--skin-dark", SHADES[i][2]);
+    document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
+    state.extras.skin = i;
+  }
+
+  document.querySelectorAll(".shades").forEach((g) => g.addEventListener("click", (e) => {
+    const b = e.target.closest(".sw");
+    if (!b) return;
+    applyShade(b.dataset.i);
+    if (state.basics) saveProfile();
+    if (g.id === "shadesDot") $("shadeDot").open = false;
+  }));
+  applyShade(DEFAULT_SHADE);
+
+  /* ---------- Streak: ticked days, saved on this device ---------- */
+  const SKEY = "movewell.streak.v1";
+  let ticks = loadTicks();
+
+  function dayKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function addDays(d, n) { const c = new Date(d.getFullYear(), d.getMonth(), d.getDate()); c.setDate(c.getDate() + n); return c; }
+
+  function loadTicks() {
+    try {
+      const t = JSON.parse(localStorage.getItem(SKEY) || "null");
+      return t && Array.isArray(t.days) ? t.days.filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)) : [];
+    } catch (e) { return []; }
+  }
+  function saveTicks() {
+    if (!$("remember").checked) return;
+    try { localStorage.setItem(SKEY, JSON.stringify({ days: ticks })); } catch (e) { /* storage blocked */ }
+  }
+
+  function streaks(now) {
+    const set = new Set(ticks);
+    let d = set.has(dayKey(now)) ? now : addDays(now, -1);
+    let current = 0;
+    while (set.has(dayKey(d))) { current++; d = addDays(d, -1); }
+    let best = 0, run = 0, prev = null;
+    ticks.slice().sort().forEach((k) => {
+      const [y, m, dd] = k.split("-").map(Number);
+      const day = new Date(y, m - 1, dd);
+      run = prev && dayKey(addDays(prev, 1)) === k ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = day;
+    });
+    return { current, best };
+  }
+
+  function renderStreak() {
+    const now = new Date();
+    const today = dayKey(now);
+    const done = ticks.includes(today);
+    const { current, best } = streaks(now);
+    $("streakNow").textContent = current;
+    $("streakBest").textContent = `Best ${best}`;
+    $("streakBest").hidden = best < 2 || best === current;
+    $("tickBtn").textContent = done ? "Ticked ✓ Tap to undo" : "Tick today";
+    $("tickBtn").setAttribute("aria-pressed", String(done));
+    $("tickBtn").classList.toggle("on", done);
+    let dots = "";
+    for (let i = 6; i >= 0; i--) {
+      const d = addDays(now, -i);
+      const on = ticks.includes(dayKey(d));
+      const label = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+      dots += `<li class="${on ? "on" : ""}${i === 0 ? " today" : ""}" title="${label}"><span class="sr-only">${label}: ${on ? "ticked" : "not ticked"}</span><i></i><small>${DAYS[(d.getDay() + 6) % 7][0]}</small></li>`;
+    }
+    $("streakDots").innerHTML = dots;
+    let line = "Done today's row? Tick it. Rest days count too.";
+    if (done) line = current > 1 ? `${current} days in a row. Lovely.` : "Day one done. See you tomorrow.";
+    else if (current > 0) line = "Tick today to keep it going.";
+    else if (ticks.length) line = "A gap is fine. Tick today to start fresh.";
+    $("streakLine").textContent = line;
+    // Highlight today's row in the week.
+    const idx = (now.getDay() + 6) % 7;
+    document.querySelectorAll("#week li").forEach((li, i) => li.classList.toggle("today", i === idx));
+    $("delWrap").hidden = !($("savedBar").hidden === false || ticks.length);
+  }
+
+  $("tickBtn").addEventListener("click", () => {
+    const today = dayKey(new Date());
+    ticks = ticks.includes(today) ? ticks.filter((k) => k !== today) : ticks.concat(today);
+    saveTicks();
+    renderStreak();
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state.basics) renderStreak(); });
+
+  $("forget").addEventListener("click", () => { $("delAsk").hidden = false; $("delYes").focus(); });
+  $("delNo").addEventListener("click", () => { $("delAsk").hidden = true; });
+  $("delYes").addEventListener("click", () => {
+    forgetProfile();
+    ticks = [];
+    try { localStorage.removeItem(SKEY); } catch (e) { /* storage blocked */ }
+    $("delAsk").hidden = true;
+    renderStreak();
+  });
 
   /* ---------- Onboarding: name, then one question per screen ---------- */
   const goalName = (k) => (GOALS.find((g) => g[0] === k) || [])[1] || "";
@@ -89,7 +201,7 @@
   $("goalGrid").insertAdjacentHTML("beforeend", GOALS.map((g) =>
     `<label class="goal"><input type="radio" name="goal" value="${g[0]}" />${svg(g[0])}<b>${esc(g[1])}</b></label>`).join(""));
 
-  const QS = ["q1", "q2", "q3", "q4"];
+  const QS = ["q1", "q2", "q3"];
   let q = 0;
 
   function bar(pct) {
@@ -103,6 +215,8 @@
     void $(id).offsetWidth;
     $(id).classList.add("fade-in");
     if (id === "welcome") bar(null);
+    $("shadeDot").hidden = id === "welcome";
+    $("shadeDot").open = false;
     if (id === "results") bar(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -127,7 +241,9 @@
     e.preventDefault();
     const name = $("name").value.replace(/\s+/g, " ").trim();
     const err = $("nameError");
-    if (!name) { err.textContent = "A name or nickname, please."; err.hidden = false; return; }
+    if (!name) { err.textContent = "A name or nickname, please."; err.hidden = false; $("name").focus(); return; }
+    const msg = bodyError();
+    if (msg) { err.textContent = msg; err.hidden = false; return; }
     err.hidden = true;
     $("name").value = name;
     setHello(name);
@@ -140,25 +256,19 @@
     else { show("welcome"); $("name").focus({ preventScroll: true }); }
   });
 
-  // A tap answers the question and moves on.
-  $("goalGrid").addEventListener("change", () => setTimeout(() => goQ(1), 180));
-  $("next2").addEventListener("click", () => {
-    const msg = bodyError();
-    if (msg) { showError(msg); return; }
-    goQ(2);
-  });
-  $("q2").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("next2").click(); } });
-  document.querySelectorAll('input[name="day"]').forEach((el) => el.addEventListener("change", () => {
-    $("activity").value = el.value; setTimeout(() => goQ(3), 180);
+  // A tap answers the question and moves on (a tap on the same answer does too).
+  document.querySelectorAll('input[name="goal"]').forEach((el) => el.addEventListener("click", () => setTimeout(() => goQ(1), 180)));
+  document.querySelectorAll('input[name="day"]').forEach((el) => el.addEventListener("click", () => {
+    $("activity").value = el.value; setTimeout(() => goQ(2), 180);
   }));
-  document.querySelectorAll('input[name="stepband"]').forEach((el) => el.addEventListener("change", () => {
+  document.querySelectorAll('input[name="stepband"]').forEach((el) => el.addEventListener("click", () => {
     $("steps").value = el.value;
     setTimeout(() => $("basics").dispatchEvent(new Event("submit", { cancelable: true })), 180);
   }));
 
   function bodyError() {
     const age = parseFloat($("age").value), height = parseFloat($("height").value), weight = parseFloat($("weight").value);
-    if (!age || !height || !weight) return "All three, please.";
+    if (!age || !height || !weight) return "Age, height and weight, please.";
     if (age < 18) return "Made for adults (18+). For teens, a doctor or coach is the best guide.";
     if (age > 90) return "Double-check that age?";
     if (height < 120 || height > 210) return "Height in cm, like 160.";
@@ -180,9 +290,9 @@
 
     if (!goal) { goQ(0); showError("Pick a goal."); return; }
     const bodyMsg = bodyError();
-    if (bodyMsg) { goQ(1); showError(bodyMsg); return; }
-    if (!activity) { goQ(2); showError("Pick one."); return; }
-    if (!steps) { goQ(3); showError("Pick one."); return; }
+    if (bodyMsg) { show("welcome"); $("nameError").textContent = bodyMsg; $("nameError").hidden = false; return; }
+    if (!activity) { goQ(1); showError("Pick one."); return; }
+    if (!steps) { goQ(2); showError("Pick one."); return; }
     $("formError").hidden = true;
 
     state.basics = { name, goal, age, height, weight, activity, steps };
@@ -192,7 +302,7 @@
     show("results");
   });
 
-  $("editBasics").addEventListener("click", () => { show("step1"); goQ(0); });
+  $("editBasics").addEventListener("click", () => { show("welcome"); $("name").focus({ preventScroll: true }); });
 
   $("startOver").addEventListener("click", () => {
     $("nameForm").reset();
@@ -202,6 +312,7 @@
     state.extras = Object.assign({}, DEFAULT_EXTRAS);
     forgetProfile();
     syncExtrasVisibility();
+    applyShade(DEFAULT_SHADE);
     $("moreBox").open = false;
     $("moreAll").open = false;
     setHello("");
@@ -217,7 +328,8 @@
       nonveg: val("nonveg"),
       dairy: val("diet") === "vegan" ? "no" : val("dairy"),
       cycle: val("cycle"),
-      waist: $("waist").value
+      waist: $("waist").value,
+      skin: state.extras.skin
     };
   }
 
@@ -396,6 +508,7 @@
     const cyc = cycleHtml(x.cycle);
     $("cycleCard").hidden = !cyc;
     $("cycle").innerHTML = cyc || "";
+    renderStreak();
   }
 
   /* ---------- Goal tweaks ---------- */
@@ -587,8 +700,6 @@
     fillForms();
     render();
     showSaved(saved.savedAt || Date.now());
-    $("welcome").hidden = true;
-    $("step1").hidden = true;
-    $("results").hidden = false;
+    show("results");
   }
 })();

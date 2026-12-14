@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MoveWell</title>
-  <meta name="description" content="Your name, four taps, and a week of workouts and food made for you. Free, no sign-up." />
+  <meta name="description" content="Your name and size, three taps, and a week of workouts and food made for you. Free, no sign-up." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Volkhov:wght@700&display=swap" rel="stylesheet" />
@@ -12,15 +12,28 @@
 </head>
 <body>
   <div class="topbar" id="bar" hidden><span></span></div>
+  <details class="shade-dot" id="shadeDot" hidden>
+    <summary aria-label="Change your shade"><span id="dotFace"></span></summary>
+    <div class="shade-pop"><div class="shades" id="shadesDot" role="group" aria-label="Pick your shade"></div></div>
+  </details>
 
   <main>
-    <!-- 1. Landing: name only -->
+    <!-- 1. Landing: name and body in one go -->
     <section id="welcome" class="screen">
       <h1 class="logo">MoveWell<span>.</span></h1>
       <p class="tagline-main">Your week of workouts and food, made for you in a minute.</p>
-      <form id="nameForm" class="search" novalidate>
+      <div class="hero" id="heroArt"></div>
+      <div class="shades" id="shadesHero" role="group" aria-label="Pick your shade"></div>
+      <p class="hint-s">Tap the shade that's you.</p>
+      <form id="nameForm" class="start" novalidate>
         <label for="name" class="sr-only">Your name</label>
-        <input type="text" id="name" maxlength="40" autocomplete="given-name" placeholder="Your name" required />
+        <input type="text" id="name" class="name-in" maxlength="40" autocomplete="given-name" placeholder="Your name" required />
+        <div class="trio">
+          <label>Age<input type="number" id="age" min="18" max="90" inputmode="numeric" placeholder="29" /></label>
+          <label>Height, cm<input type="number" id="height" min="120" max="210" inputmode="decimal" placeholder="160" /></label>
+          <label>Weight, kg<input type="number" id="weight" min="30" max="200" inputmode="decimal" placeholder="58" /></label>
+        </div>
+        <p class="hint-s">Rough numbers are fine.</p>
         <button type="submit" class="btn primary">Start</button>
       </form>
       <p id="nameError" class="error" role="alert" hidden></p>
@@ -38,17 +51,6 @@
       </div>
 
       <div class="q" id="q2" hidden>
-        <h2>About you</h2>
-        <p class="hint1">So the numbers fit your body.</p>
-        <div class="trio">
-          <label>Age<input type="number" id="age" min="18" max="90" inputmode="numeric" placeholder="29" /></label>
-          <label>Height, cm<input type="number" id="height" min="120" max="210" inputmode="decimal" placeholder="160" /></label>
-          <label>Weight, kg<input type="number" id="weight" min="30" max="200" inputmode="decimal" placeholder="58" /></label>
-        </div>
-        <button type="button" class="btn primary" id="next2">Next</button>
-      </div>
-
-      <div class="q" id="q3" hidden>
         <h2>Your usual day?</h2>
         <p class="hint1">Pick the closest match.</p>
         <fieldset class="chips-big">
@@ -60,7 +62,7 @@
         </fieldset>
       </div>
 
-      <div class="q" id="q4" hidden>
+      <div class="q" id="q3" hidden>
         <h2>Steps a day?</h2>
         <p class="hint1">A rough guess is fine.</p>
         <fieldset class="chips-big">
@@ -81,12 +83,23 @@
 
     <!-- 3. The plan -->
     <section id="results" class="screen results" hidden>
+      <div class="pose" id="poseArt"></div>
       <p class="kicker" id="goalKicker">Your plan</p>
       <h1 id="planTitle">Your plan</h1>
 
       <div class="big" id="stats"></div>
       <p class="flag" id="goalNote" hidden></p>
       <p class="flag" id="waistNote" hidden></p>
+
+      <div class="streak" id="streak">
+        <div class="streak-top">
+          <span class="streak-n"><b id="streakNow">0</b> <span id="streakUnit">day streak</span></span>
+          <span class="streak-best" id="streakBest" hidden></span>
+        </div>
+        <ol class="dots" id="streakDots" aria-label="Last 7 days"></ol>
+        <button class="btn tick" id="tickBtn" type="button" aria-pressed="false">Tick today</button>
+        <p class="hint-s" id="streakLine">Done today's row? Tick it. Rest days count too.</p>
+      </div>
 
       <ol class="strip" id="week"></ol>
 
@@ -207,13 +220,18 @@
       <p class="tiny">
         <button class="linkish" id="editBasics" type="button">Edit</button> ·
         <button class="linkish" id="startOver" type="button">Start over</button>
-        <span id="savedBar" hidden> · <span id="savedText">Saved here</span> · <button class="linkish" id="forget" type="button">Forget</button></span>
+        <span id="savedBar" hidden> · <span id="savedText">Saved here</span></span>
+        <span id="delWrap" hidden> · <button class="linkish" id="forget" type="button">Delete saved plan</button></span>
+        <span id="delAsk" hidden role="alert"><br />Delete your plan and your ticks from this device?
+          <button class="linkish danger" id="delYes" type="button">Delete</button> ·
+          <button class="linkish" id="delNo" type="button">Keep</button></span>
       </p>
     </section>
   </main>
 
   <footer class="foot">Free · no sign-up · not medical advice</footer>
 
+  <script src="art.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
